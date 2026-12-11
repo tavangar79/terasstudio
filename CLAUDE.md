@@ -20,6 +20,7 @@ Instagram is reached through **boxapi.ir** (webhook in, REST out). Docs: https:/
 | DB | MongoDB 7 |
 | Files | Receipt images are saved to **disk** in `UPLOAD_DIR` (Docker volume `receipts`), not in Mongo |
 | Hosting | local `docker compose`, production on Hamravesh (mongo + api + web/nginx apps) |
+| Production URL | **https://teras-studio.darkube.ir** (= `PUBLIC_URL`; boxapi webhook: `https://teras-studio.darkube.ir/webhook/boxapi`) |
 
 ## Layout
 ```
