@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import { config } from './config.js';
 import { connectDb } from './db.js';
 import webhookRoutes from './routes/webhook.js';
+import { startJobs } from './jobs/expireHolds.js';
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use((err, req, res, next) => {
 });
 
 await connectDb();
+startJobs();
 app.listen(config.port, () => {
   console.log(`🚀 API running on http://localhost:${config.port}`);
   if (config.boxapi.fake) console.log('🧪 BOXAPI_FAKE=true: messages are printed, not sent to Instagram');

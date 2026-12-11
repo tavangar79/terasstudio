@@ -17,6 +17,9 @@ services:
     env_file: .env
     environment:
       MONGO_URL: mongodb://mongo:27017/yalda
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - receipts:/app/uploads   # receipt images live here (kept between restarts)
     ports:
       - "4000:4000"
     depends_on:
@@ -34,3 +37,4 @@ services:
 
 volumes:
   mongo-data:
+  receipts:

@@ -36,7 +36,8 @@ const reservationSchema = new mongoose.Schema(
     pricePerPerson: Number, // copied from the night when the count is set
     totalPrice: Number,
 
-    receiptFile: { type: mongoose.Schema.Types.ObjectId, ref: 'File' }, // step 9
+    receiptFile: String, // step 9: file name of the receipt image inside the uploads folder (e.g. YL-1001-1734000000000.jpg)
+    receiptUrl: String, // original Instagram URL (expires after some days, that's why we also save the file)
     receiptAt: Date,
     holdUntil: Date, // WAIT_RECEIPT expires after this time
 

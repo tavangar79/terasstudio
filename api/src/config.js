@@ -6,6 +6,8 @@ export const config = {
   mongoUrl: process.env.MONGO_URL || 'mongodb://localhost:27017/yalda',
   jwtSecret: process.env.JWT_SECRET || 'dev-secret',
   publicUrl: (process.env.PUBLIC_URL || 'http://localhost:8080').replace(/\/$/, ''),
+  // Receipt images are saved in this folder (in Docker it's a volume, so files survive restarts)
+  uploadDir: process.env.UPLOAD_DIR || './uploads',
 
   boxapi: {
     baseUrl: (process.env.BOXAPI_BASE_URL || 'https://boxapi.ir').replace(/\/$/, ''),
