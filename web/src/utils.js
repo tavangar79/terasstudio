@@ -14,6 +14,9 @@ export const STATUS = {
 // 8400000 -> "8,400,000"
 export const toman = (n) => (n || n === 0 ? Number(n).toLocaleString('en-US') : '—');
 
+// Same, with Persian digits: 8400000 -> "۸٬۴۰۰٬۰۰۰"
+export const faNum = (n) => (n || n === 0 ? Number(n).toLocaleString('fa-IR') : '—');
+
 // Date in Persian (Jalali) calendar, Tehran time. Example: "۳۰ آذر ۱۴۰۵، ۲۰:۰۰"
 export const faDate = (d) =>
   d ? new Date(d).toLocaleString('fa-IR', { timeZone: 'Asia/Tehran', dateStyle: 'medium', timeStyle: 'short' }) : '-';

@@ -11,7 +11,7 @@ import EmptyState from '@/components/EmptyState';
 import ConfirmButton from '@/components/ConfirmButton';
 import Loading from '@/components/Loading';
 import { api } from '@/api';
-import { faDate, toman } from '@/utils';
+import { faDate, faNum } from '@/utils';
 
 // Quick reasons the admin can click instead of typing
 const QUICK_REASONS = ['مبلغ واریزی اشتباه است', 'رسید نامعتبر است', 'واریزی به حساب ما نرسیده است'];
@@ -91,10 +91,10 @@ export default function Receipts() {
                 <div className="rounded-lg bg-muted/60 p-3">
                   <div className="text-xs text-muted-foreground">{r.night?.title}</div>
                   <div className="tabular mt-1 text-sm">
-                    {r.peopleCount} نفر × {toman(r.pricePerPerson)}
+                    {faNum(r.peopleCount)} نفر × {faNum(r.pricePerPerson)}
                   </div>
                   <div className="tabular mt-1 text-xl font-bold">
-                    {toman(r.totalPrice)} <span className="text-sm font-normal text-muted-foreground">تومان</span>
+                    {faNum(r.totalPrice)} <span className="text-sm font-normal text-muted-foreground">تومان</span>
                   </div>
                 </div>
 
@@ -106,7 +106,7 @@ export default function Receipts() {
                 <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
                   <ConfirmButton
                     title={`تأیید رسید ${r.code}؟`}
-                    description={`${r.name} - ${r.peopleCount} نفر - ${toman(r.totalPrice)} تومان. بعد از تأیید، QR برای مشتری ارسال می‌شود.`}
+                    description={`${r.name} - ${faNum(r.peopleCount)} نفر - ${faNum(r.totalPrice)} تومان. بعد از تأیید، QR برای مشتری ارسال می‌شود.`}
                     confirmText="تأیید و ارسال QR"
                     onConfirm={() => approve(r)}
                     disabled={busyId === r._id}
@@ -133,7 +133,7 @@ export default function Receipts() {
           <DialogHeader>
             <DialogTitle>رسید {preview?.code}</DialogTitle>
             <DialogDescription>
-              {preview?.name} — مبلغ مورد انتظار: <b className="tabular">{toman(preview?.totalPrice)}</b> تومان
+              {preview?.name} — مبلغ مورد انتظار: <b className="tabular">{faNum(preview?.totalPrice)}</b> تومان
             </DialogDescription>
           </DialogHeader>
           {preview && <img src={`/api/files/${preview.receiptFile}`} alt={`رسید ${preview.code}`} className="w-full rounded-lg border" />}
