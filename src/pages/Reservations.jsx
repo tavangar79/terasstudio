@@ -1,7 +1,7 @@
 // All reservations with filters (night, step, search). Filters live in the URL, e.g. ?status=APPROVED
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileDown, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import PageHeader from '@/components/PageHeader';
 import StatusBadge from '@/components/StatusBadge';
 import EmptyState from '@/components/EmptyState';
+import PrintReservations from '@/components/PrintReservations';
 import { api } from '@/api';
 import { STATUS, faDate, faNum, toman } from '@/utils';
 
@@ -49,9 +50,30 @@ export default function Reservations() {
   const pages = list ? Math.max(1, Math.ceil(list.length / PAGE_SIZE)) : 1;
   const rows = list ? list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : [];
 
+  // Text of the active filters, printed at the top of the PDF
+  const filterText =
+    [
+      night !== ALL && nights.find((n) => n._id === night)?.title,
+      status !== ALL && STATUS[status]?.label,
+      q && `جستجو: ${q}`,
+    ]
+      .filter(Boolean)
+      .join(' · ') || 'همه رزروها';
+
   return (
     <>
-      <PageHeader title="رزروها" description={list ? `${faNum(list.length)} رزرو` : 'در حال بارگذاری…'} />
+      <PageHeader
+        title="رزروها"
+        description={list ? `${faNum(list.length)} رزرو` : 'در حال بارگذاری…'}
+        actions={
+          // Opens the print dialog; choose "Save as PDF". Exports ALL filtered rows, not just this page.
+          <Button variant="outline" onClick={() => window.print()} disabled={!list?.length}>
+            <FileDown />
+            خروجی PDF
+          </Button>
+        }
+      />
+      {list && <PrintReservations list={list} filters={filterText} />}
 
       {/* Filters */}
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">

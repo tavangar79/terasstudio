@@ -110,6 +110,26 @@
   }
 }
 
+/* PDF export (components/PrintReservations.jsx): when printing, show only .print-area */
+.print-area {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  body > *:not(.print-area) {
+    display: none !important;
+  }
+  .print-area {
+    display: block;
+  }
+  body {
+    background: white;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
