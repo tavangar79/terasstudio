@@ -47,7 +47,7 @@ export default function Receipts() {
 
   return (
     <>
-      <PageHeader title="رسیدها" description={list.length ? `${list.length} رسید منتظر بررسی است` : 'رسید جدیدی برای بررسی نیست'} />
+      <PageHeader title="رسیدها" description={list.length ? `${faNum(list.length)} رسید منتظر بررسی است` : 'رسید جدیدی برای بررسی نیست'} />
 
       {list.length === 0 ? (
         <EmptyState title="همه رسیدها بررسی شده‌اند" description="رسیدهای جدید به صورت خودکار اینجا نمایش داده می‌شوند." />

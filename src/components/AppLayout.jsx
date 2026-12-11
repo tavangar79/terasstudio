@@ -18,6 +18,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/s
 import { cn } from '@/lib/utils';
 import { api } from '@/api';
 import { useAuth } from '@/auth';
+import { faNum } from '@/utils';
 
 // Menu items. `roles` = who can see it.
 const MENU = [
@@ -77,7 +78,7 @@ function Nav({ items, pending, onNavigate }) {
                     <span className="flex-1">{label}</span>
                     {badge === 'pending' && pending > 0 && (
                       <span className="tabular flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 text-xs font-bold text-slate-900">
-                        {pending}
+                        {faNum(pending)}
                       </span>
                     )}
                   </NavLink>
