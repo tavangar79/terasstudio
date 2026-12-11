@@ -10,7 +10,7 @@ import EmptyState from '@/components/EmptyState';
 import Loading from '@/components/Loading';
 import { cn } from '@/lib/utils';
 import { api } from '@/api';
-import { faDate } from '@/utils';
+import { faDate, faNum } from '@/utils';
 
 export default function DoorTonight() {
   const [nightId, setNightId] = useState('');
@@ -60,7 +60,7 @@ export default function DoorTonight() {
         <div className="h-2.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="درصد ورود">
           <div className="h-full bg-success transition-all" style={{ width: `${pct}%` }} />
         </div>
-        <p className="tabular mt-1 text-xs text-muted-foreground">{pct}٪ از مهمان‌ها وارد شده‌اند</p>
+        <p className="tabular mt-1 text-xs text-muted-foreground">{faNum(pct)}٪ از مهمان‌ها وارد شده‌اند</p>
       </div>
 
       <div className="relative mb-4">
@@ -100,7 +100,7 @@ export default function DoorTonight() {
                     )}
                     aria-label={`${r.arrivedCount} از ${r.peopleCount} نفر وارد شده`}
                   >
-                    {r.arrivedCount}/{r.peopleCount}
+                    {faNum(r.arrivedCount)}/{faNum(r.peopleCount)}
                   </span>
                   <ChevronLeft className="size-4 text-muted-foreground" aria-hidden="true" />
                 </Link>

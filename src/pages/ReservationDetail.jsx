@@ -11,7 +11,7 @@ import StatusBadge from '@/components/StatusBadge';
 import ConfirmButton from '@/components/ConfirmButton';
 import Loading from '@/components/Loading';
 import { api } from '@/api';
-import { faDate, faTime, toman } from '@/utils';
+import { faDate, faNum, faTime, toman } from '@/utils';
 
 export default function ReservationDetail() {
   const { id } = useParams();
@@ -37,8 +37,8 @@ export default function ReservationDetail() {
     ['اینستاگرام', <span dir="ltr">{r.username ? `@${r.username}` : '—'}</span>],
     ['شناسه کاربر', <span className="font-mono text-xs">{r.igUserId}</span>],
     ['شب', `${r.night.title} — ${faDate(r.night.date)}`],
-    ['تعداد نفرات', r.peopleCount || '—'],
-    ['مبلغ', r.peopleCount ? `${r.peopleCount} × ${toman(r.pricePerPerson)} = ${toman(r.totalPrice)} تومان` : '—'],
+    ['تعداد نفرات', faNum(r.peopleCount)],
+    ['مبلغ', r.peopleCount ? `${faNum(r.peopleCount)} × ${toman(r.pricePerPerson)} = ${toman(r.totalPrice)} تومان` : '—'],
     ['زمان رسید', faDate(r.receiptAt)],
     r.approvedBy && ['تأیید شده توسط', `${r.approvedBy} — ${faDate(r.approvedAt)}`],
     r.rejectReason && ['دلیل لغو', r.rejectReason],
@@ -110,7 +110,7 @@ export default function ReservationDetail() {
               <CardHeader>
                 <CardTitle>ورود مهمان‌ها</CardTitle>
                 <CardDescription className="tabular">
-                  {r.arrivedCount} از {r.peopleCount} نفر وارد شده‌اند
+                  {faNum(r.arrivedCount)} از {faNum(r.peopleCount)} نفر وارد شده‌اند
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -129,7 +129,7 @@ export default function ReservationDetail() {
                       {r.checkins.map((c) => (
                         <TableRow key={c._id}>
                           <TableCell>{faTime(c.at)}</TableCell>
-                          <TableCell className="tabular">{c.count} نفر</TableCell>
+                          <TableCell className="tabular">{faNum(c.count)} نفر</TableCell>
                           <TableCell>{c.by}</TableCell>
                         </TableRow>
                       ))}
