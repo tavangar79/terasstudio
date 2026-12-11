@@ -52,7 +52,7 @@ export default function Receipts() {
       {list.length === 0 ? (
         <EmptyState title="همه رسیدها بررسی شده‌اند" description="رسیدهای جدید به صورت خودکار اینجا نمایش داده می‌شوند." />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((r) => (
             <article key={r._id} className="flex flex-col overflow-hidden rounded-xl border bg-card">
               {/* Receipt image (click = bigger) */}
@@ -60,16 +60,16 @@ export default function Receipts() {
                 <button
                   type="button"
                   onClick={() => setPreview(r)}
-                  className="group relative aspect-[4/3] overflow-hidden bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="group relative h-72 overflow-hidden bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   aria-label={`نمایش بزرگ رسید ${r.code}`}
                 >
-                  <img src={`/api/files/${r.receiptFile}`} alt={`رسید ${r.code}`} loading="lazy" className="size-full object-cover object-top" />
+                  <img src={`/api/files/${r.receiptFile}`} alt={`رسید ${r.code}`} loading="lazy" className="size-full object-contain" />
                   <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/30">
                     <ZoomIn className="size-8 text-white opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
                   </span>
                 </button>
               ) : (
-                <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 bg-muted p-4 text-center text-sm text-muted-foreground">
+                <div className="flex h-72 flex-col items-center justify-center gap-2 bg-muted p-4 text-center text-sm text-muted-foreground">
                   عکس ذخیره نشد
                   <a href={r.receiptUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary underline">
                     لینک اینستاگرام <ExternalLink className="size-3.5" />
@@ -91,7 +91,7 @@ export default function Receipts() {
                 <div className="rounded-lg bg-muted/60 p-3">
                   <div className="text-xs text-muted-foreground">{r.night?.title}</div>
                   <div className="tabular mt-1 text-sm">
-                    {faNum(r.peopleCount)} نفر × {faNum(r.pricePerPerson)}
+                    {faNum(r.peopleCount)} نفر × {faNum(r.pricePerPerson)} تومان
                   </div>
                   <div className="tabular mt-1 text-xl font-bold">
                     {faNum(r.totalPrice)} <span className="text-sm font-normal text-muted-foreground">تومان</span>
