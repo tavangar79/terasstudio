@@ -25,6 +25,12 @@ docker compose exec api node src/scripts/createAdmin.js door1 123456 door
 ```
 Open http://localhost:8080 and log in.
 
+Want to see the panel full of data? Add fake customers and reservations, covering every step, with fake receipt images:
+```bash
+docker compose exec api node src/scripts/fakeData.js --reset   # --reset deletes old reservations first
+```
+⚠️ Only for local testing. Never run it on the real database.
+
 Try the bot without Instagram (the bot's answers show up in `docker compose logs -f api`):
 ```bash
 docker compose exec api node src/scripts/fakeWebhook.js text 111 yalda1

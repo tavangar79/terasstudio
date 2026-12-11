@@ -64,6 +64,7 @@ docker compose exec api node src/scripts/createAdmin.js admin 123456 admin
 cd api && npm install && npm run dev          # reads ../.env
 cd web && npm install && npm run dev          # http://localhost:5173 (proxies /api to :4000)
 cd api && npm run fake -- text 111 yalda1     # simulate a DM (see the skill simulate-webhook)
+cd api && npm run fake-data -- --reset       # fill LOCAL db with fake reservations (never on production)
 ```
 
 ## Library gotchas (versions are newer than most training data)
