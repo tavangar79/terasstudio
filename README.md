@@ -12,7 +12,7 @@ Door:     scan QR → "Reserved 7 · Arrived 4 · Remaining 3" → check in the 
 ```
 
 - **api/**: Node.js + Express + MongoDB (the bot, the webhook and the REST API)
-- **web/**: React + Ant Design admin panel (Persian, RTL) served by nginx, which also forwards `/api` and `/webhook` to the api
+- **web/**: React + Tailwind + shadcn/ui admin panel "terasstudio" (Persian, RTL) served by nginx, which also forwards `/api` and `/webhook` to the api
 
 ## Run locally with Docker
 

@@ -3,32 +3,77 @@
 // - Door staff / admin: check-in panel (how many people are entering now)
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { Alert, App, Button, Card, Col, InputNumber, Result, Row, Space, Spin, Table, Tag } from 'antd';
-import { ScanOutlined } from '@ant-design/icons';
-import { api } from '../api';
-import { STATUS, faDate, faTime } from '../utils';
+import { AlertTriangle, CalendarDays, CheckCircle2, Loader2, Minus, Plus, ScanLine, Undo2, Users, XCircle } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import Loading from '@/components/Loading';
+import ConfirmButton from '@/components/ConfirmButton';
+import { cn } from '@/lib/utils';
+import { api } from '@/api';
+import { STATUS, faDate, faTime } from '@/utils';
 
 export default function Ticket() {
   const { token } = useParams();
   const [ticket, setTicket] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(false);
 
   const load = () =>
     api
       .get(`/api/tickets/${token}`)
       .then(setTicket)
-      .catch((err) => setError(err.message));
+      .catch(() => setError(true));
 
   useEffect(() => {
     load();
   }, [token]);
 
-  if (error) return <Result status="error" title="بلیط نامعتبر است" subTitle="این QR در سیستم وجود ندارد." />;
-  if (!ticket) return <Spin size="large" style={{ display: 'block', marginTop: 100 }} />;
+  if (error)
+    return (
+      <Shell>
+        <Banner tone="danger" icon={XCircle} title="بلیط نامعتبر است" text="این QR در سیستم ما وجود ندارد." />
+      </Shell>
+    );
+  if (!ticket) return <Loading full />;
 
+  return <Shell staff={ticket.isStaff}>{ticket.isStaff ? <StaffView ticket={ticket} token={token} reload={load} /> : <CustomerView ticket={ticket} />}</Shell>;
+}
+
+// Page frame: brand on top, centered column (phone width)
+function Shell({ staff, children }) {
   return (
-    <div style={{ maxWidth: 560, margin: '0 auto', padding: 16 }}>
-      {ticket.isStaff ? <StaffView ticket={ticket} token={token} reload={load} /> : <CustomerView ticket={ticket} />}
+    <div className="min-h-svh bg-background">
+      <header className="flex h-14 items-center justify-between bg-sidebar px-4">
+        <span dir="ltr" className="font-bold text-white">
+          terasstudio
+        </span>
+        {staff && (
+          <Button asChild size="sm" variant="ghost" className="text-white hover:bg-sidebar-accent hover:text-white">
+            <Link to="/door/scan">
+              <ScanLine aria-hidden="true" />
+              اسکن بعدی
+            </Link>
+          </Button>
+        )}
+      </header>
+      <main className="mx-auto max-w-md space-y-4 p-4">{children}</main>
+    </div>
+  );
+}
+
+const BANNER = {
+  success: 'bg-success-soft text-green-900 border-green-200',
+  warning: 'bg-warning-soft text-amber-900 border-amber-200',
+  danger: 'bg-danger-soft text-red-900 border-red-200',
+};
+
+function Banner({ tone, icon: Icon, title, text }) {
+  return (
+    <div role={tone === 'success' ? 'status' : 'alert'} className={cn('flex gap-3 rounded-xl border p-4', BANNER[tone])}>
+      <Icon className="mt-0.5 size-6 shrink-0" aria-hidden="true" />
+      <div>
+        <p className="font-bold">{title}</p>
+        {text && <p className="mt-0.5 text-sm">{text}</p>}
+      </div>
     </div>
   );
 }
@@ -37,26 +82,40 @@ export default function Ticket() {
 function CustomerView({ ticket }) {
   const ok = ticket.status === 'APPROVED';
   return (
-    <Result
-      status={ok ? 'success' : 'warning'}
-      title={ok ? 'بلیط شما معتبر است 🍉' : 'این رزرو فعال نیست'}
-      subTitle={
-        <div style={{ fontSize: 16, lineHeight: 2 }}>
-          <div>{ticket.name}</div>
-          <div>{ticket.night.title}</div>
-          <div>{faDate(ticket.night.date)}</div>
-          <div>{ticket.peopleCount} نفر</div>
-          <div>کد رزرو: {ticket.code}</div>
-          {ok && <div style={{ marginTop: 12 }}>لطفاً این QR را هنگام ورود به همکاران ما نشان دهید.</div>}
-        </div>
-      }
-    />
+    <>
+      <Banner
+        tone={ok ? 'success' : 'warning'}
+        icon={ok ? CheckCircle2 : AlertTriangle}
+        title={ok ? 'بلیط شما معتبر است' : 'این رزرو فعال نیست'}
+        text={ok ? 'این QR را هنگام ورود به همکاران ما نشان دهید.' : undefined}
+      />
+      <div className="rounded-xl border bg-card p-5">
+        <p className="text-xl font-bold">{ticket.name}</p>
+        <p className="mt-1 text-muted-foreground">{ticket.night.title}</p>
+        <dl className="mt-4 space-y-3 text-sm">
+          <Row icon={CalendarDays} label="زمان" value={faDate(ticket.night.date)} />
+          <Row icon={Users} label="تعداد" value={`${ticket.peopleCount} نفر`} />
+          <Row label="کد رزرو" value={<span className="font-mono">{ticket.code}</span>} />
+        </dl>
+      </div>
+    </>
+  );
+}
+
+function Row({ icon: Icon, label, value }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <dt className="flex items-center gap-2 text-muted-foreground">
+        {Icon && <Icon className="size-4" aria-hidden="true" />}
+        {label}
+      </dt>
+      <dd className="font-medium">{value}</dd>
+    </div>
   );
 }
 
 // ---------- What the door staff sees ----------
 function StaffView({ ticket, token, reload }) {
-  const { message } = App.useApp();
   const [count, setCount] = useState(ticket.remaining);
   const [saving, setSaving] = useState(false);
 
@@ -65,15 +124,16 @@ function StaffView({ ticket, token, reload }) {
 
   const approved = ticket.status === 'APPROVED';
   const full = approved && ticket.remaining <= 0;
-  const lastCheckin = ticket.checkins[ticket.checkins.length - 1];
+  const last = ticket.checkins[ticket.checkins.length - 1];
 
   async function checkIn() {
     setSaving(true);
     try {
       await api.post(`/api/tickets/${token}/checkin`, { count });
-      message.success(`ورود ${count} نفر ثبت شد ✅`);
+      toast.success(`ورود ${count} نفر ثبت شد`);
+      navigator.vibrate?.(80);
     } catch (err) {
-      message.error(err.message);
+      toast.error(err.message);
     } finally {
       setSaving(false);
       reload();
@@ -83,103 +143,115 @@ function StaffView({ ticket, token, reload }) {
   async function undo() {
     try {
       await api.post(`/api/tickets/${token}/undo`);
-      message.success('آخرین ورود حذف شد');
+      toast.success('آخرین ورود حذف شد');
       reload();
     } catch (err) {
-      message.error(err.message);
+      toast.error(err.message);
     }
   }
 
-  // Background color: green = can enter, yellow = some already entered, red = problem / already used
-  const color = !approved || full ? '#ffebee' : ticket.arrivedCount > 0 ? '#fff8e1' : '#e8f5e9';
+  // Main status: red = stop, amber = partly arrived, green = can enter
+  let banner;
+  if (!approved) banner = <Banner tone="danger" icon={XCircle} title="اجازه ورود ندارد" text={`این رزرو تأیید نشده است (${STATUS[ticket.status]?.label}).`} />;
+  else if (full)
+    banner = (
+      <Banner
+        tone="danger"
+        icon={XCircle}
+        title="این بلیط قبلاً استفاده شده است"
+        text={`همه ${ticket.peopleCount} نفر وارد شده‌اند. آخرین ورود: ساعت ${faTime(last?.at)} توسط ${last?.by}`}
+      />
+    );
+  else if (ticket.arrivedCount > 0)
+    banner = <Banner tone="warning" icon={Users} title={`${ticket.remaining} نفر دیگر می‌توانند وارد شوند`} text={`${ticket.arrivedCount} نفر از این گروه قبلاً وارد شده‌اند.`} />;
+  else banner = <Banner tone="success" icon={CheckCircle2} title="بلیط معتبر است" text="هنوز کسی از این گروه وارد نشده." />;
 
   return (
-    <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
-      <Link to="/door/scan">
-        <Button icon={<ScanOutlined />} block size="large">
-          اسکن QR بعدی
-        </Button>
-      </Link>
+    <>
+      {banner}
 
-      {!approved && (
-        <Alert type="error" showIcon title={`این رزرو تأیید نشده است (${STATUS[ticket.status]?.label}) — اجازه ورود ندارد`} />
-      )}
       {approved && !ticket.isRightNight && (
-        <Alert type="warning" showIcon title={`توجه: این بلیط برای «${ticket.night.title}» است (${faDate(ticket.night.date)})، نه امشب!`} />
-      )}
-      {full && (
-        <Alert
-          type="error"
-          showIcon
-          title="این بلیط قبلاً استفاده شده است"
-          description={`همه ${ticket.peopleCount} نفر وارد شده‌اند. آخرین ورود: ساعت ${faTime(lastCheckin?.at)} توسط ${lastCheckin?.by}`}
-        />
+        <Banner tone="warning" icon={AlertTriangle} title="توجه: این بلیط برای امشب نیست!" text={`${ticket.night.title} — ${faDate(ticket.night.date)}`} />
       )}
 
-      <Card style={{ background: color }}>
-        <div style={{ fontSize: 20, fontWeight: 700 }}>{ticket.name}</div>
-        <div style={{ color: '#555' }}>
-          {ticket.username ? `@${ticket.username}` : ticket.igUserId} · {ticket.code} · <Tag>{ticket.night.title}</Tag>
+      {/* Who */}
+      <div className="rounded-xl border bg-card p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xl font-bold">{ticket.name}</p>
+            <p dir="ltr" className="truncate text-right text-sm text-muted-foreground">
+              {ticket.username ? `@${ticket.username}` : ticket.igUserId}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-md bg-muted px-2 py-1 font-mono text-xs">{ticket.code}</span>
         </div>
 
-        <Row gutter={8} style={{ textAlign: 'center', marginTop: 16 }}>
-          <Col span={8}>
-            <div className="big-number">{ticket.peopleCount}</div>
-            رزرو شده
-          </Col>
-          <Col span={8}>
-            <div className="big-number" style={{ color: '#2e7d32' }}>
-              {ticket.arrivedCount}
-            </div>
-            وارد شده
-          </Col>
-          <Col span={8}>
-            <div className="big-number" style={{ color: '#e65100' }}>
-              {ticket.remaining}
-            </div>
-            باقی‌مانده
-          </Col>
-        </Row>
-      </Card>
+        {/* Big numbers */}
+        <div className="mt-4 grid grid-cols-3 divide-x divide-x-reverse rounded-lg bg-muted/60 py-3 text-center">
+          <Count label="رزرو شده" value={ticket.peopleCount} />
+          <Count label="وارد شده" value={ticket.arrivedCount} className="text-success" />
+          <Count label="باقی‌مانده" value={ticket.remaining} className={ticket.remaining > 0 ? 'text-warning' : 'text-muted-foreground'} />
+        </div>
+      </div>
 
+      {/* Check-in */}
       {approved && !full && (
-        <Card title="چند نفر الان وارد می‌شوند؟">
-          <Space.Compact style={{ width: '100%', marginBottom: 12 }}>
-            <Button size="large" onClick={() => setCount(Math.max(1, count - 1))}>
-              −
+        <div className="rounded-xl border bg-card p-4">
+          <p id="count-label" className="mb-3 font-bold">
+            چند نفر الان وارد می‌شوند؟
+          </p>
+          <div className="flex items-center gap-3" role="group" aria-labelledby="count-label">
+            <Button variant="outline" className="size-14 rounded-xl" onClick={() => setCount(Math.max(1, count - 1))} disabled={count <= 1} aria-label="یکی کمتر">
+              <Minus className="size-6" />
             </Button>
-            <InputNumber
-              size="large"
-              min={1}
-              max={ticket.remaining}
-              value={count}
-              onChange={(v) => setCount(v || 1)}
-              style={{ width: '100%', textAlign: 'center' }}
-            />
-            <Button size="large" onClick={() => setCount(Math.min(ticket.remaining, count + 1))}>
-              +
+            <output className="tabular flex-1 text-center text-5xl font-bold" aria-live="polite">
+              {count}
+            </output>
+            <Button variant="outline" className="size-14 rounded-xl" onClick={() => setCount(Math.min(ticket.remaining, count + 1))} disabled={count >= ticket.remaining} aria-label="یکی بیشتر">
+              <Plus className="size-6" />
             </Button>
-          </Space.Compact>
-          <Button type="primary" size="large" block loading={saving} onClick={checkIn}>
+          </div>
+          <Button size="lg" className="mt-4 h-14 w-full text-lg" onClick={checkIn} disabled={saving}>
+            {saving ? <Loader2 className="animate-spin" /> : <CheckCircle2 className="size-5" aria-hidden="true" />}
             ثبت ورود {count} نفر
           </Button>
-        </Card>
+        </div>
       )}
 
-      <Card title="تاریخچه ورود" size="small" extra={ticket.role === 'admin' && ticket.checkins.length > 0 && <a onClick={undo}>حذف آخرین ورود</a>}>
-        <Table
-          size="small"
-          rowKey="_id"
-          pagination={false}
-          dataSource={ticket.checkins}
-          locale={{ emptyText: 'هنوز کسی وارد نشده' }}
-          columns={[
-            { title: 'ساعت', dataIndex: 'at', render: faTime },
-            { title: 'تعداد', dataIndex: 'count' },
-            { title: 'توسط', dataIndex: 'by' },
-          ]}
-        />
-      </Card>
-    </Space>
+      {/* History */}
+      <div className="rounded-xl border bg-card p-4">
+        <div className="mb-2 flex items-center justify-between">
+          <p className="font-bold">تاریخچه ورود</p>
+          {ticket.role === 'admin' && ticket.checkins.length > 0 && (
+            <ConfirmButton variant="ghost" size="sm" title="آخرین ورود حذف شود؟" description="فقط برای اصلاح اشتباه." confirmText="حذف" onConfirm={undo}>
+              <Undo2 aria-hidden="true" />
+              حذف آخرین ورود
+            </ConfirmButton>
+          )}
+        </div>
+        {ticket.checkins.length === 0 ? (
+          <p className="text-sm text-muted-foreground">هنوز کسی وارد نشده است.</p>
+        ) : (
+          <ul className="divide-y text-sm">
+            {ticket.checkins.map((c) => (
+              <li key={c._id} className="flex items-center justify-between py-2.5">
+                <span className="tabular">ساعت {faTime(c.at)}</span>
+                <span className="font-medium">{c.count} نفر</span>
+                <span className="text-muted-foreground">{c.by}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Count({ label, value, className }) {
+  return (
+    <div>
+      <div className={cn('tabular text-4xl font-bold', className)}>{value}</div>
+      <div className="mt-1 text-xs text-muted-foreground">{label}</div>
+    </div>
   );
 }
