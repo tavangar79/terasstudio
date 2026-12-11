@@ -12,7 +12,7 @@ import PageHeader from '@/components/PageHeader';
 import Field from '@/components/Field';
 import Loading from '@/components/Loading';
 import { api } from '@/api';
-import { faDate, toman } from '@/utils';
+import { faDate, faNum, toman } from '@/utils';
 
 // Date -> "2026-12-20T20:00" (format of <input type="datetime-local">, in the browser's time zone)
 const toInput = (d) => {
@@ -84,7 +84,7 @@ export default function Nights() {
                 <dt className="flex items-center gap-1 text-xs text-muted-foreground">
                   <UsersIcon className="size-3.5" aria-hidden="true" /> ظرفیت
                 </dt>
-                <dd className="tabular mt-1 font-bold">{n.capacity} نفر</dd>
+                <dd className="tabular mt-1 font-bold">{faNum(n.capacity)} نفر</dd>
               </div>
             </dl>
 

@@ -10,7 +10,7 @@ import Loading from '@/components/Loading';
 import ConfirmButton from '@/components/ConfirmButton';
 import { cn } from '@/lib/utils';
 import { api } from '@/api';
-import { STATUS, faDate, faTime } from '@/utils';
+import { STATUS, faDate, faNum, faTime } from '@/utils';
 
 export default function Ticket() {
   const { token } = useParams();
@@ -94,7 +94,7 @@ function CustomerView({ ticket }) {
         <p className="mt-1 text-muted-foreground">{ticket.night.title}</p>
         <dl className="mt-4 space-y-3 text-sm">
           <Row icon={CalendarDays} label="زمان" value={faDate(ticket.night.date)} />
-          <Row icon={Users} label="تعداد" value={`${ticket.peopleCount} نفر`} />
+          <Row icon={Users} label="تعداد" value={`${faNum(ticket.peopleCount)} نفر`} />
           <Row label="کد رزرو" value={<span className="font-mono">{ticket.code}</span>} />
         </dl>
       </div>
@@ -159,11 +159,11 @@ function StaffView({ ticket, token, reload }) {
         tone="danger"
         icon={XCircle}
         title="این بلیط قبلاً استفاده شده است"
-        text={`همه ${ticket.peopleCount} نفر وارد شده‌اند. آخرین ورود: ساعت ${faTime(last?.at)} توسط ${last?.by}`}
+        text={`همه ${faNum(ticket.peopleCount)} نفر وارد شده‌اند. آخرین ورود: ساعت ${faTime(last?.at)} توسط ${last?.by}`}
       />
     );
   else if (ticket.arrivedCount > 0)
-    banner = <Banner tone="warning" icon={Users} title={`${ticket.remaining} نفر دیگر می‌توانند وارد شوند`} text={`${ticket.arrivedCount} نفر از این گروه قبلاً وارد شده‌اند.`} />;
+    banner = <Banner tone="warning" icon={Users} title={`${faNum(ticket.remaining)} نفر دیگر می‌توانند وارد شوند`} text={`${faNum(ticket.arrivedCount)} نفر از این گروه قبلاً وارد شده‌اند.`} />;
   else banner = <Banner tone="success" icon={CheckCircle2} title="بلیط معتبر است" text="هنوز کسی از این گروه وارد نشده." />;
 
   return (
@@ -205,7 +205,7 @@ function StaffView({ ticket, token, reload }) {
               <Minus className="size-6" />
             </Button>
             <output className="tabular flex-1 text-center text-5xl font-bold" aria-live="polite">
-              {count}
+              {faNum(count)}
             </output>
             <Button variant="outline" className="size-14 rounded-xl" onClick={() => setCount(Math.min(ticket.remaining, count + 1))} disabled={count >= ticket.remaining} aria-label="یکی بیشتر">
               <Plus className="size-6" />
@@ -250,7 +250,7 @@ function StaffView({ ticket, token, reload }) {
 function Count({ label, value, className }) {
   return (
     <div>
-      <div className={cn('tabular text-4xl font-bold', className)}>{value}</div>
+      <div className={cn('tabular text-4xl font-bold', className)}>{faNum(value)}</div>
       <div className="mt-1 text-xs text-muted-foreground">{label}</div>
     </div>
   );

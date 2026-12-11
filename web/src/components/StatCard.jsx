@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { faNum } from '@/utils';
 
 // One number with a title and an icon: <StatCard title="فروخته" value={76} icon={Ticket} tone="success" />
 const TONES = {
@@ -19,7 +20,7 @@ export default function StatCard({ title, value, hint, icon: Icon, tone = 'defau
           </span>
         )}
       </div>
-      <div className="tabular mt-2 text-2xl font-bold">{value}</div>
+      <div className="tabular mt-2 text-2xl font-bold">{typeof value === 'number' ? faNum(value) : value}</div>
       {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
     </div>
   );

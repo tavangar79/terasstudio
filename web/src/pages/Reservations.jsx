@@ -11,7 +11,7 @@ import PageHeader from '@/components/PageHeader';
 import StatusBadge from '@/components/StatusBadge';
 import EmptyState from '@/components/EmptyState';
 import { api } from '@/api';
-import { STATUS, faDate, toman } from '@/utils';
+import { STATUS, faDate, faNum, toman } from '@/utils';
 
 const PAGE_SIZE = 25;
 const ALL = 'all'; // Select can't have an empty value, so "all" means "no filter"
@@ -51,7 +51,7 @@ export default function Reservations() {
 
   return (
     <>
-      <PageHeader title="رزروها" description={list ? `${list.length} رزرو` : 'در حال بارگذاری…'} />
+      <PageHeader title="رزروها" description={list ? `${faNum(list.length)} رزرو` : 'در حال بارگذاری…'} />
 
       {/* Filters */}
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -144,12 +144,12 @@ export default function Reservations() {
                         {r.username ? `@${r.username}` : r.igUserId}
                       </TableCell>
                       <TableCell>{r.night?.title}</TableCell>
-                      <TableCell className="tabular text-center">{r.peopleCount || '—'}</TableCell>
+                      <TableCell className="tabular text-center">{faNum(r.peopleCount)}</TableCell>
                       <TableCell className="tabular">{toman(r.totalPrice)}</TableCell>
                       <TableCell>
                         <StatusBadge status={r.status} />
                       </TableCell>
-                      <TableCell className="tabular text-center">{r.status === 'APPROVED' ? `${r.arrivedCount}/${r.peopleCount}` : '—'}</TableCell>
+                      <TableCell className="tabular text-center">{r.status === 'APPROVED' ? `${faNum(r.arrivedCount)}/${faNum(r.peopleCount)}` : '—'}</TableCell>
                       <TableCell className="text-muted-foreground">{faDate(r.updatedAt)}</TableCell>
                     </TableRow>
                   ))}
@@ -165,7 +165,7 @@ export default function Reservations() {
             <ChevronRight />
           </Button>
           <span className="tabular min-w-20 text-center text-sm">
-            صفحه {page} از {pages}
+            صفحه {faNum(page)} از {faNum(pages)}
           </span>
           <Button variant="outline" size="icon" onClick={() => setPage(page + 1)} disabled={page === pages} aria-label="صفحه بعد">
             <ChevronLeft />

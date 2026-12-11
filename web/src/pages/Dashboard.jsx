@@ -8,7 +8,7 @@ import StatCard from '@/components/StatCard';
 import StatusBadge from '@/components/StatusBadge';
 import Loading from '@/components/Loading';
 import { api } from '@/api';
-import { STATUS, faDate } from '@/utils';
+import { STATUS, faDate, faNum } from '@/utils';
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
@@ -55,8 +55,8 @@ function NightSection({ night, byStatus, sold, held, free, arrived }) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard title="فروخته شده" value={sold} hint="نفر (تأیید شده)" icon={Ticket} tone="success" />
         <StatCard title="رزرو موقت" value={held} hint="منتظر رسید یا بررسی" icon={Clock} tone="warning" />
-        <StatCard title="جای خالی" value={free} hint={`از ظرفیت ${night.capacity} نفر`} icon={Armchair} tone="default" />
-        <StatCard title="وارد شده" value={arrived} hint={sold ? `${Math.round((arrived / sold) * 100)}٪ از مهمان‌ها` : '—'} icon={DoorOpen} tone="primary" />
+        <StatCard title="جای خالی" value={free} hint={`از ظرفیت ${faNum(night.capacity)} نفر`} icon={Armchair} tone="default" />
+        <StatCard title="وارد شده" value={arrived} hint={sold ? `${faNum(Math.round((arrived / sold) * 100))}٪ از مهمان‌ها` : '—'} icon={DoorOpen} tone="primary" />
       </div>
 
       <div className="mt-3 grid gap-3 lg:grid-cols-5">
@@ -65,7 +65,7 @@ function NightSection({ night, byStatus, sold, held, free, arrived }) {
           <CardHeader>
             <CardTitle>ظرفیت</CardTitle>
             <CardDescription className="tabular">
-              {sold + held} از {night.capacity} نفر ({pct(sold + held)}٪)
+              {faNum(sold + held)} از {faNum(night.capacity)} نفر ({faNum(pct(sold + held))}٪)
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -97,7 +97,7 @@ function NightSection({ night, byStatus, sold, held, free, arrived }) {
                   >
                     <StatusBadge status={key} />
                     <span className="tabular text-sm text-muted-foreground">
-                      <b className="text-foreground">{byStatus[key].reservations}</b> رزرو · {byStatus[key].people} نفر
+                      <b className="text-foreground">{faNum(byStatus[key].reservations)}</b> رزرو · {faNum(byStatus[key].people)} نفر
                     </span>
                   </Link>
                 </li>
@@ -117,7 +117,7 @@ function Legend({ color, label, value }) {
         <span className={`size-3 rounded-sm ${color}`} aria-hidden="true" />
         {label}
       </span>
-      <span className="tabular font-medium">{value} نفر</span>
+      <span className="tabular font-medium">{faNum(value)} نفر</span>
     </li>
   );
 }
