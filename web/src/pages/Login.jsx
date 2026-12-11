@@ -21,7 +21,7 @@ export default function Login() {
 
   return (
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
-      <Card title="🍉 ورود به پنل رزرو یلدا" style={{ width: 360 }}>
+      <Card title="🍉 ورود به پنل رزرو یلدا" style={{ width: '100%', maxWidth: 360, margin: 16 }}>
         {error && <Alert type="error" title={error} style={{ marginBottom: 16 }} />}
         <Form layout="vertical" onFinish={onFinish}>
           <Form.Item name="username" label="نام کاربری" rules={[{ required: true }]}>
