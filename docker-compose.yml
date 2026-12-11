@@ -14,7 +14,7 @@ services:
   api:
     build: ./api
     restart: unless-stopped
-    env_file: .env
+    env_file: ./api/.env
     environment:
       MONGO_URL: mongodb://mongo:27017/yalda
       UPLOAD_DIR: /app/uploads

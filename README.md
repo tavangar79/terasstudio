@@ -17,7 +17,7 @@ Door:     scan QR → "Reserved 7 · Arrived 4 · Remaining 3" → check in the 
 ## Run locally with Docker
 
 ```bash
-cp .env.example .env            # keep BOXAPI_FAKE=true for the first try
+cp api/.env.example api/.env    # keep BOXAPI_FAKE=true for the first try
 docker compose up --build -d
 docker compose exec api node src/scripts/seed.js                          # creates the 2 nights
 docker compose exec api node src/scripts/createAdmin.js admin 123456 admin
@@ -44,13 +44,13 @@ Then go to **Receipts** in the panel and approve. The api log prints the ticket 
 ## Run without Docker (for development)
 ```bash
 docker run -d --name yalda-mongo -p 27017:27017 mongo:7
-cp .env.example .env    # set MONGO_URL=mongodb://localhost:27017/yalda
+cp api/.env.example api/.env    # set MONGO_URL=mongodb://localhost:27017/yalda
 cd api && npm install && npm run seed && npm run create-admin -- admin 123456 admin && npm run dev
 cd web && npm install && npm run dev     # http://localhost:5173
 cd api && npm run fake -- text 111 yalda1
 ```
 
-## Environment variables (`.env`)
+## Environment variables (`api/.env`, only the api needs it)
 | Name | What |
 |---|---|
 | `MONGO_URL` | MongoDB connection string |

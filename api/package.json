@@ -6,11 +6,11 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch --env-file-if-exists=../.env src/index.js",
-    "seed": "node --env-file-if-exists=../.env src/scripts/seed.js",
-    "create-admin": "node --env-file-if-exists=../.env src/scripts/createAdmin.js",
-    "fake": "node --env-file-if-exists=../.env src/scripts/fakeWebhook.js",
-    "fake-data": "node --env-file-if-exists=../.env src/scripts/fakeData.js"
+    "dev": "node --watch --env-file-if-exists=.env src/index.js",
+    "seed": "node --env-file-if-exists=.env src/scripts/seed.js",
+    "create-admin": "node --env-file-if-exists=.env src/scripts/createAdmin.js",
+    "fake": "node --env-file-if-exists=.env src/scripts/fakeWebhook.js",
+    "fake-data": "node --env-file-if-exists=.env src/scripts/fakeData.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

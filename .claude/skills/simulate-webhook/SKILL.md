@@ -8,7 +8,7 @@ description: Try the Instagram bot locally without Instagram - run the API in fa
 1. Start Mongo + API in fake mode (boxapi calls are **printed**, not sent):
    ```bash
    docker run -d --name yalda-mongo -p 27017:27017 mongo:7     # once
-   cp .env.example .env    # keep BOXAPI_FAKE=true and set MONGO_URL=mongodb://localhost:27017/yalda
+   cp api/.env.example api/.env    # keep BOXAPI_FAKE=true and set MONGO_URL=mongodb://localhost:27017/yalda
    cd api && npm install && npm run seed && npm run create-admin -- admin admin123 admin
    npm run dev             # watch this console: every bot answer appears as "📤 [FAKE boxapi]"
    ```
