@@ -1,107 +1,159 @@
 // One reservation: all info, receipt, check-in history.
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { App, Button, Card, Col, Descriptions, Image, Popconfirm, Row, Space, Table, Tag, Typography } from 'antd';
-import { api } from '../api';
-import { STATUS, faDate, faTime, toman } from '../utils';
+import { ArrowRight, QrCode, Send } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import PageHeader from '@/components/PageHeader';
+import StatusBadge from '@/components/StatusBadge';
+import ConfirmButton from '@/components/ConfirmButton';
+import Loading from '@/components/Loading';
+import { api } from '@/api';
+import { faDate, faTime, toman } from '@/utils';
 
 export default function ReservationDetail() {
   const { id } = useParams();
-  const { message } = App.useApp();
   const [r, setR] = useState(null);
 
-  const load = () => api.get(`/api/reservations/${id}`).then(setR);
   useEffect(() => {
-    load();
+    api.get(`/api/reservations/${id}`).then(setR);
   }, [id]);
 
   async function resend() {
     try {
       await api.post(`/api/reservations/${id}/resend-ticket`);
-      message.success('QR دوباره ارسال شد');
+      toast.success('QR دوباره برای مشتری ارسال شد');
     } catch (err) {
-      message.error(err.message);
+      toast.error(err.message);
     }
   }
 
-  if (!r) return null;
-  const s = STATUS[r.status];
+  if (!r) return <Loading />;
+
+  const rows = [
+    ['نام', r.name || '—'],
+    ['اینستاگرام', <span dir="ltr">{r.username ? `@${r.username}` : '—'}</span>],
+    ['شناسه کاربر', <span className="font-mono text-xs">{r.igUserId}</span>],
+    ['شب', `${r.night.title} — ${faDate(r.night.date)}`],
+    ['تعداد نفرات', r.peopleCount || '—'],
+    ['مبلغ', r.peopleCount ? `${r.peopleCount} × ${toman(r.pricePerPerson)} = ${toman(r.totalPrice)} تومان` : '—'],
+    ['زمان رسید', faDate(r.receiptAt)],
+    r.approvedBy && ['تأیید شده توسط', `${r.approvedBy} — ${faDate(r.approvedAt)}`],
+    r.rejectReason && ['دلیل لغو', r.rejectReason],
+    ['شروع گفتگو', faDate(r.createdAt)],
+  ].filter(Boolean);
 
   return (
     <>
-      <Typography.Title level={3} className="page-title">
-        رزرو {r.code} <Tag color={s.color}>{s.label}</Tag>
-      </Typography.Title>
+      <Button asChild variant="ghost" className="mb-2 -ms-3 text-muted-foreground">
+        <Link to="/reservations">
+          <ArrowRight aria-hidden="true" />
+          بازگشت به رزروها
+        </Link>
+      </Button>
 
-      <Row gutter={16}>
-        <Col xs={24} md={14}>
-          <Card>
-            <Descriptions column={1} bordered size="small">
-              <Descriptions.Item label="نام">{r.name || '-'}</Descriptions.Item>
-              <Descriptions.Item label="اینستاگرام">
-                {r.username ? `@${r.username}` : '-'} <span style={{ color: '#888' }}>({r.igUserId})</span>
-              </Descriptions.Item>
-              <Descriptions.Item label="شب">
-                {r.night.title} - {faDate(r.night.date)}
-              </Descriptions.Item>
-              <Descriptions.Item label="تعداد نفرات">{r.peopleCount || '-'}</Descriptions.Item>
-              <Descriptions.Item label="مبلغ">
-                {r.peopleCount ? `${r.peopleCount} × ${toman(r.pricePerPerson)} = ${toman(r.totalPrice)} تومان` : '-'}
-              </Descriptions.Item>
-              <Descriptions.Item label="زمان رسید">{faDate(r.receiptAt)}</Descriptions.Item>
-              {r.approvedBy && (
-                <Descriptions.Item label="تأیید">
-                  {r.approvedBy} - {faDate(r.approvedAt)}
-                </Descriptions.Item>
-              )}
-              {r.rejectReason && <Descriptions.Item label="دلیل لغو">{r.rejectReason}</Descriptions.Item>}
-              <Descriptions.Item label="ساخته شده">{faDate(r.createdAt)}</Descriptions.Item>
-            </Descriptions>
-
-            {r.status === 'PENDING_APPROVAL' && (
-              <p style={{ marginTop: 16 }}>
-                برای تأیید یا رد به صفحه <Link to="/receipts">رسیدها</Link> بروید.
-              </p>
-            )}
-
-            {r.status === 'APPROVED' && (
-              <Space style={{ marginTop: 16 }} wrap>
+      <PageHeader
+        title={
+          <span className="flex flex-wrap items-center gap-3">
+            رزرو <span className="font-mono">{r.code}</span> <StatusBadge status={r.status} />
+          </span>
+        }
+        actions={
+          r.status === 'APPROVED' && (
+            <>
+              <Button asChild>
                 <Link to={`/t/${r.qrToken}`}>
-                  <Button type="primary">صفحه بلیط / ورود</Button>
+                  <QrCode aria-hidden="true" />
+                  صفحه بلیط / ورود
                 </Link>
-                <Popconfirm title="QR دوباره برای مشتری ارسال شود؟" onConfirm={resend}>
-                  <Button>ارسال دوباره QR</Button>
-                </Popconfirm>
-              </Space>
-            )}
+              </Button>
+              <ConfirmButton variant="outline" title="QR دوباره برای مشتری ارسال شود؟" confirmText="ارسال" onConfirm={resend}>
+                <Send aria-hidden="true" />
+                ارسال دوباره QR
+              </ConfirmButton>
+            </>
+          )
+        }
+      />
+
+      <div className="grid gap-4 lg:grid-cols-5">
+        <div className="space-y-4 lg:col-span-3">
+          <Card>
+            <CardHeader>
+              <CardTitle>اطلاعات رزرو</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <dl className="divide-y">
+                {rows.map(([label, value]) => (
+                  <div key={label} className="grid grid-cols-3 gap-4 py-3 text-sm">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="col-span-2 font-medium">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {r.status === 'PENDING_APPROVAL' && (
+                <p className="mt-4 rounded-lg bg-violet-50 p-3 text-sm text-violet-900">
+                  این رسید منتظر بررسی است. برای تأیید یا رد به صفحه{' '}
+                  <Link to="/receipts" className="font-medium underline">
+                    رسیدها
+                  </Link>{' '}
+                  بروید.
+                </p>
+              )}
+            </CardContent>
           </Card>
 
           {r.status === 'APPROVED' && (
-            <Card title={`ورود: ${r.arrivedCount} از ${r.peopleCount} نفر`} style={{ marginTop: 16 }}>
-              <Table
-                size="small"
-                rowKey="_id"
-                pagination={false}
-                dataSource={r.checkins}
-                locale={{ emptyText: 'هنوز کسی وارد نشده' }}
-                columns={[
-                  { title: 'ساعت', dataIndex: 'at', render: faTime },
-                  { title: 'تعداد', dataIndex: 'count' },
-                  { title: 'توسط', dataIndex: 'by' },
-                ]}
-              />
+            <Card>
+              <CardHeader>
+                <CardTitle>ورود مهمان‌ها</CardTitle>
+                <CardDescription className="tabular">
+                  {r.arrivedCount} از {r.peopleCount} نفر وارد شده‌اند
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {r.checkins.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">هنوز کسی وارد نشده است.</p>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>ساعت</TableHead>
+                        <TableHead>تعداد</TableHead>
+                        <TableHead>ثبت توسط</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {r.checkins.map((c) => (
+                        <TableRow key={c._id}>
+                          <TableCell>{faTime(c.at)}</TableCell>
+                          <TableCell className="tabular">{c.count} نفر</TableCell>
+                          <TableCell>{c.by}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </CardContent>
             </Card>
           )}
-        </Col>
+        </div>
 
-        <Col xs={24} md={10}>
-          {r.receiptFile && (
-            <Card title="رسید">
-              <Image src={`/api/files/${r.receiptFile}`} width="100%" />
-            </Card>
-          )}
-        </Col>
-      </Row>
+        {r.receiptFile && (
+          <Card className="h-fit lg:col-span-2">
+            <CardHeader>
+              <CardTitle>رسید پرداخت</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <a href={`/api/files/${r.receiptFile}`} target="_blank" rel="noreferrer" className="block focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                <img src={`/api/files/${r.receiptFile}`} alt={`رسید ${r.code}`} className="w-full rounded-lg border" />
+              </a>
+            </CardContent>
+          </Card>
+        )}
+      </div>
     </>
   );
 }

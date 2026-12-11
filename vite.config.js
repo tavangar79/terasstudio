@@ -1,9 +1,14 @@
+import path from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 // In development (npm run dev) the API calls are forwarded to the Express server on port 4000.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: { '@': path.resolve(import.meta.dirname, './src') }, // import Button from '@/components/ui/button'
+  },
   build: { chunkSizeWarningLimit: 2000 }, // admin panel: one bundle is fine
   server: {
     port: 5173,
