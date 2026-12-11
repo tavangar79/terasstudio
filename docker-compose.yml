@@ -1,0 +1,36 @@
+# Local run: docker compose up --build
+# mongo  -> database
+# api    -> Express backend (port 4000)
+# web    -> nginx: serves React admin panel and forwards /api + /webhook to api (port 8080)
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MONGO_URL: mongodb://mongo:27017/yalda
+    ports:
+      - "4000:4000"
+    depends_on:
+      - mongo
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:4000
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  mongo-data:
