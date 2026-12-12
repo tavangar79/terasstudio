@@ -31,7 +31,7 @@ Set the URL in the boxapi panel: `https://<domain>/webhook/boxapi` (HTTPS only).
 |---|---|---|
 | sendText | `/service/actions/send_message` | `recipient_id, message` |
 | sendButtons | `/service/actions/send_message` | + `buttons: [{type:'postback',title,payload} \| {type:'web_url',title,url}]` |
-| uploadImage | `/service/uploads` (multipart) | `username` (page username!), `file`, `type` |
+| uploadImage | `/service/uploads` (multipart) | `username` (page username!), `file`, `type` = `image` (category, **not** `image/png`: that gives 422; verified 2026-12-12) |
 | sendImage | `/service/actions/send_image` | `recipient_id, images: [{url}]` (1–10, PNG/JPEG ≤ 8 MB, url from the upload) |
 | checkFollow | `/service/actions/follow_status` | `customer_id` → **async**, result arrives as webhook `action.follow_status` |
 | requestProfile | `/service/actions/show_profile` | `sender_id` → **async**, webhook returns `username, name, profile_pic` |
