@@ -74,7 +74,8 @@ export async function uploadImage(buffer, filename = 'qr.png', contentType = 'im
 
   const form = new FormData();
   form.append('username', pageUsername);
-  form.append('type', contentType);
+  // `type` is the category (image | audio | video | file), not the MIME type: 'image/png' gives 422.
+  form.append('type', 'image');
   form.append('file', new Blob([buffer], { type: contentType }), filename);
 
   const res = await fetch(baseUrl + '/service/uploads', {
