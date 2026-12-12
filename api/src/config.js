@@ -10,7 +10,7 @@ export const config = {
   uploadDir: process.env.UPLOAD_DIR || './uploads',
 
   boxapi: {
-    baseUrl: (process.env.BOXAPI_BASE_URL || 'https://boxapi.ir').replace(/\/$/, ''),
+    baseUrl: (process.env.BOXAPI_BASE_URL || 'https://api.sendbox.chat/api/v1').replace(/\/$/, ''),
     apiKey: process.env.BOXAPI_API_KEY || '',
     accountId: process.env.BOXAPI_ACCOUNT_ID || '',
     pageUsername: process.env.BOXAPI_PAGE_USERNAME || '',

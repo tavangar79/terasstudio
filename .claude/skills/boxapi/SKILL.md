@@ -9,7 +9,8 @@ Docs (Persian): https://boxapi.ir/docs/instagram/#dm. Code: `api/src/boxapi/clie
 
 ## Auth and base URL
 - Header `X-Api-Key: <token>` (from "تنظیمات API" in the boxapi panel). Call it only from the server.
-- Base URL defaults to `https://boxapi.ir` (a custom domain can be set in the panel) → env `BOXAPI_BASE_URL`.
+- Base URL is `https://api.sendbox.chat/api/v1` (`https://boxapi.ir` is only the website: API calls there return a 404 HTML page) → env `BOXAPI_BASE_URL`.
+- `account_id` must be the boxapi UUID; the numeric Instagram id gets `422 The account id field must be a valid UUID`.
 - Most bodies need `account_id` (UUID of our page) → env `BOXAPI_ACCOUNT_ID`. `client.js` adds it automatically.
 
 ## Incoming webhook
