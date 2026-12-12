@@ -132,7 +132,11 @@ export async function askName(reservation) {
   reservation.status = STATUS.WAIT_NAME;
   await reservation.save();
 
-  if (reservation.night.description) await boxapi.sendText(reservation.igUserId, reservation.night.description);
+  if (reservation.night.description) {
+    await boxapi.sendText(reservation.igUserId, reservation.night.description);
+    // boxapi delivers in the background: without a pause the short "enter name" text can arrive before the long description.
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
   await boxapi.sendText(reservation.igUserId, await text('askName'));
 }
 
