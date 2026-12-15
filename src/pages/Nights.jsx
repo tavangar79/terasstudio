@@ -151,7 +151,7 @@ function NightDialog({ value, onClose, onSaved }) {
               <Input id="date" type="datetime-local" dir="ltr" value={form.date} onChange={set('date')} required />
             </Field>
             <Field id="price" label="قیمت هر نفر (تومان)" hint={form.pricePerPerson ? `${toman(form.pricePerPerson)} تومان` : ''}>
-              <Input id="price" type="number" inputMode="numeric" min={0} step={50000} dir="ltr" value={form.pricePerPerson} onChange={set('pricePerPerson')} required />
+              <Input id="price" type="number" inputMode="numeric" min={0} step={1000} dir="ltr" value={form.pricePerPerson} onChange={set('pricePerPerson')} required />
             </Field>
             <Field id="capacity" label="ظرفیت (نفر)">
               <Input id="capacity" type="number" inputMode="numeric" min={1} dir="ltr" value={form.capacity} onChange={set('capacity')} required />
