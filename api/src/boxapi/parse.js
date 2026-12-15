@@ -5,25 +5,16 @@
 //   { kind: 'text',    senderId, text, isStoryReply }
 //   { kind: 'image',   senderId, imageUrl }
 //   { kind: 'button',  senderId, payload }            user tapped a button
-//   { kind: 'follow',  senderId, following }          answer of checkFollow() (true / false / null = unknown)
 //   { kind: 'profile', senderId, username }           answer of requestProfile()
 //   { kind: 'ignore' }                                 anything else (echo of our own messages, comments, ...)
 //
-// ⚠️ Some shapes are NOT documented by boxapi (button click, follow result).
+// ⚠️ Some shapes are NOT documented by boxapi (button click).
 // We try several field names. If something doesn't work in the real test, look at the
 // raw JSON in the "webhookevents" collection and fix ONLY this file.
 
 export function parseWebhook(body) {
   const type = body?.event_type;
   const data = body?.data || {};
-
-  if (type === 'action.follow_status') {
-    return {
-      kind: 'follow',
-      senderId: String(data.request?.customer_id || ''),
-      following: data.success === false ? null : readFollowing(data.result),
-    };
-  }
 
   if (type === 'action.show_profile') {
     return {
@@ -64,16 +55,3 @@ export function parseWebhook(body) {
   return { kind: 'ignore' };
 }
 
-// Try to find "does the user follow us?" inside the follow_status result.
-function readFollowing(result) {
-  if (typeof result === 'boolean') return result;
-  if (!result || typeof result !== 'object') return null;
-  const keys = ['is_user_follow_business', 'is_following', 'following', 'is_follower', 'follows', 'status'];
-  for (const k of keys) {
-    const v = result[k];
-    if (typeof v === 'boolean') return v;
-    if (v === 'following' || v === 'follow') return true;
-    if (v === 'not_following') return false;
-  }
-  return null;
-}

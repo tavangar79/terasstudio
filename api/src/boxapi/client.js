@@ -38,7 +38,7 @@ export function sendText(userId, message) {
 }
 
 // Send a text with buttons. When the user taps one, we get a postback with its payload.
-// sendButtons('123', 'Follow us', [{ title: 'Followed ✅', payload: 'CHECK_FOLLOW' }])
+// sendButtons('123', 'Ready?', [{ title: 'Yes ✅', payload: 'YES' }])
 export function sendButtons(userId, message, buttons) {
   return post('/service/actions/send_message', {
     recipient_id: userId,
@@ -52,12 +52,6 @@ export function sendButtons(userId, message, buttons) {
 // Send an image. The url must be a file uploaded with uploadImage().
 export function sendImage(userId, imageUrl) {
   return post('/service/actions/send_image', { recipient_id: userId, images: [{ url: imageUrl }] });
-}
-
-// Ask boxapi "does this user follow our page?"
-// The answer does NOT come back here. It comes later to our webhook (event_type: action.follow_status).
-export function checkFollow(userId) {
-  return post('/service/actions/follow_status', { customer_id: userId });
 }
 
 // Ask boxapi for username/name of the user. Answer also comes later to the webhook.

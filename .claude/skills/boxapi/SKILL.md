@@ -1,6 +1,6 @@
 ---
 name: boxapi
-description: Reference for the boxapi.ir Instagram DM API used by this project - auth, webhook envelope and payload shapes (text, image, story reply, postback, follow_status), send_message with buttons, send_image + uploads, follow_status, show_profile, signature check, and which parts are undocumented. Use when touching api/src/boxapi/ or debugging Instagram messages.
+description: Reference for the boxapi.ir Instagram DM API used by this project - auth, webhook envelope and payload shapes (text, image, story reply, postback), send_message with buttons, send_image + uploads, show_profile, signature check, and which parts are undocumented. Use when touching api/src/boxapi/ or debugging Instagram messages.
 ---
 
 # boxapi.ir (Instagram DM) reference
@@ -33,7 +33,6 @@ Set the URL in the boxapi panel: `https://<domain>/webhook/boxapi` (HTTPS only).
 | sendButtons | `/service/actions/send_message` | + `buttons: [{type:'postback',title,payload} \| {type:'web_url',title,url}]` |
 | uploadImage | `/service/uploads` (multipart) | `username` (page username!), `file`, `type` = `image` (category, **not** `image/png`: that gives 422; verified 2026-12-12) |
 | sendImage | `/service/actions/send_image` | `recipient_id, images: [{url}]` (1–10, PNG/JPEG ≤ 8 MB, url from the upload) |
-| checkFollow | `/service/actions/follow_status` | `customer_id` → **async**, result arrives as webhook `action.follow_status` |
 | requestProfile | `/service/actions/show_profile` | `sender_id` → **async**, webhook returns `username, name, profile_pic` |
 
 Rate limits (Meta): 100 text msgs/s per page. Excess requests are queued, not rejected.
@@ -41,7 +40,6 @@ Debug delivery: `GET /service/actions/logs?event_id=...`.
 
 ## ⚠️ Not documented: verify with real traffic
 1. The postback (button click) payload field. `parse.js` tries `postback.payload`, `message.quick_reply.payload`, `payload`.
-2. The `action.follow_status` result. `parse.js` reads `data.request.customer_id` and tries `is_user_follow_business`, `is_following`, `following`, ... If it's unknown (`null`), the customer is allowed to continue.
-3. Which field of the upload response has the URL. `client.js` takes the first `http…` string it finds.
+2. Which field of the upload response has the URL. `client.js` takes the first `http…` string it finds.
 
 How to check: send a real DM, then in Mongo `db.webhookevents.find().sort({createdAt:-1}).limit(5)` and read `raw`. Fix only `parse.js` / `client.js`.

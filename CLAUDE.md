@@ -27,8 +27,8 @@ Instagram is reached through **boxapi.ir** (webhook in, REST out). Docs: https:/
 api/src/
   index.js            Express app: mounts all routes, starts background job
   config.js           every env variable (read only here)
-  boxapi/client.js    sendText, sendButtons, sendImage, uploadImage, checkFollow, requestProfile (+ fake mode)
-  boxapi/parse.js     webhook JSON -> { kind: text|image|button|follow|profile|other|ignore, senderId, ... }
+  boxapi/client.js    sendText, sendButtons, sendImage, uploadImage, requestProfile (+ fake mode)
+  boxapi/parse.js     webhook JSON -> { kind: text|image|button|profile|other|ignore, senderId, ... }
   bot/flow.js         the conversation state machine (switch on reservation.status)
   bot/actions.js      approve (QR + send) / reject / resend ticket
   bot/texts.js        default Persian messages, text(key, vars)
@@ -88,4 +88,4 @@ cd api && npm run fake-data -- --reset       # fill LOCAL db with fake reservati
 - Check current docs with Context7 before using a new API of these libraries.
 
 ## Unknowns about boxapi (verify with real traffic)
-The webhook shapes for a button click (postback) and the `action.follow_status` result, and the field that holds the upload URL, are **not documented**. `parse.js` tries several field names. After a real test, look at the raw JSON in the `webhookevents` collection and adjust only `parse.js` / `client.js`.
+The webhook shapes for a button click (postback) and the field that holds the upload URL, are **not documented**. `parse.js` tries several field names. After a real test, look at the raw JSON in the `webhookevents` collection and adjust only `parse.js` / `client.js`.

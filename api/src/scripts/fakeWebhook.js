@@ -29,10 +29,6 @@ const bodies = {
     event_type: 'messaging_postbacks',
     data: { sender: { id: userId }, recipient: { id: PAGE_ID }, timestamp: Date.now(), postback: { title: 'button', payload: value || 'TEST' } },
   }),
-  follow: () => ({
-    event_type: 'action.follow_status',
-    data: { request: { customer_id: userId }, success: true, result: { is_user_follow_business: value !== 'false' } },
-  }),
   profile: () => ({
     event_type: 'action.show_profile',
     data: { request: { sender_id: userId }, success: true, result: { username: value || 'test_user', name: 'Test' } },
@@ -40,7 +36,7 @@ const bodies = {
 };
 
 if (!bodies[kind]) {
-  console.log('Usage: npm run fake -- <text|story|image|button|follow|profile> <userId> [value]');
+  console.log('Usage: npm run fake -- <text|story|image|button|profile> <userId> [value]');
   process.exit(1);
 }
 

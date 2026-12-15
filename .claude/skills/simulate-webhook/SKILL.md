@@ -1,6 +1,6 @@
 ---
 name: simulate-webhook
-description: Try the Instagram bot locally without Instagram - run the API in fake mode and send fake boxapi webhooks (text, story reply, image, button click, follow result, profile) with npm run fake. Use to check any change to the bot flow by hand.
+description: Try the Instagram bot locally without Instagram - run the API in fake mode and send fake boxapi webhooks (text, story reply, image, button click, profile) with npm run fake. Use to check any change to the bot flow by hand.
 ---
 
 # Try the bot locally (no Instagram needed)

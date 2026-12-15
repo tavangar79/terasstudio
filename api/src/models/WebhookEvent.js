@@ -6,7 +6,7 @@ import mongoose from 'mongoose';
 const webhookEventSchema = new mongoose.Schema(
   {
     eventId: { type: String, required: true, unique: true },
-    type: String, // event_type: messaging, messaging_postbacks, action.follow_status, ...
+    type: String, // event_type: messaging, messaging_postbacks, action.show_profile, ...
     raw: Object,
     error: String, // filled if our code crashed while handling it
   },
