@@ -1,7 +1,7 @@
 # Yalda Reservation Bot
 
 Instagram DM bot + admin panel for a 2-night Yalda event.
-A customer sends a keyword (one per night, e.g. `yalda1`) by direct or story reply → follow check → event text → name → people count → price + card number → receipt image → an admin approves it in the panel → the bot sends a QR ticket → door staff scan the QR and check people in (some may arrive later).
+A customer sends a keyword (one per night, e.g. `yalda1`) by direct or story reply → event text → name → people count → price + card number → receipt image → an admin approves it in the panel → the bot sends a QR ticket → door staff scan the QR and check people in (some may arrive later).
 
 Instagram is reached through **boxapi.ir** (webhook in, REST out). Docs: https://boxapi.ir/docs/instagram/#dm
 
@@ -32,7 +32,7 @@ api/src/
   bot/flow.js         the conversation state machine (switch on reservation.status)
   bot/actions.js      approve (QR + send) / reject / resend ticket
   bot/texts.js        default Persian messages, text(key, vars)
-  jobs/expireHolds.js every minute: expire WAIT_RECEIPT holds, un-stick CHECK_FOLLOW after 2 min
+  jobs/expireHolds.js every minute: expire WAIT_RECEIPT holds
   models/             Night, Settings (single doc), Customer, Reservation, User, WebhookEvent
   routes/             webhook, auth, reservations, nights, settings, users, stats, files, checkin
   scripts/            seed.js, createAdmin.js, fakeWebhook.js
@@ -55,7 +55,7 @@ web/src/
 - Radix `Select` can't use `''` as a value: use `'all'` for "no filter".
 
 ## Reservation status = conversation step
-`CHECK_FOLLOW → (WAIT_FOLLOW) → WAIT_NAME → WAIT_COUNT → WAIT_RECEIPT → PENDING_APPROVAL → APPROVED`
+`WAIT_NAME → WAIT_COUNT → WAIT_RECEIPT → PENDING_APPROVAL → APPROVED`
 plus the end states `CANCELLED` (admin rejected, or the customer restarted with a keyword) and `EXPIRED` (no receipt within `holdHours`).
 - Seats are counted from `WAIT_RECEIPT + PENDING_APPROVAL + APPROVED` (`HOLDING_STATUSES`).
 - `customer.currentReservation` points to the reservation being filled. It is cleared once the receipt arrives, so later DMs are normal DMs and the bot stays silent.

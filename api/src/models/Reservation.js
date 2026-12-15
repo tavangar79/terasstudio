@@ -2,8 +2,6 @@ import mongoose from 'mongoose';
 
 // Every step of the conversation is a status of the reservation:
 export const STATUS = {
-  CHECK_FOLLOW: 'CHECK_FOLLOW', // we asked boxapi "does this user follow us?" and wait for the answer
-  WAIT_FOLLOW: 'WAIT_FOLLOW', // user doesn't follow us, we sent the "I followed" button
   WAIT_NAME: 'WAIT_NAME', // we asked the name
   WAIT_COUNT: 'WAIT_COUNT', // we asked how many people
   WAIT_RECEIPT: 'WAIT_RECEIPT', // we sent price + card number, waiting for receipt image
@@ -29,14 +27,14 @@ const reservationSchema = new mongoose.Schema(
     igUserId: String, // copy of customer.igUserId (easier to search)
     username: String, // copy of customer.username
     night: { type: mongoose.Schema.Types.ObjectId, ref: 'Night', required: true },
-    status: { type: String, enum: Object.values(STATUS), default: STATUS.CHECK_FOLLOW },
+    status: { type: String, enum: Object.values(STATUS), default: STATUS.WAIT_NAME },
 
-    name: String, // step 5
-    peopleCount: Number, // step 7
+    name: String, // step 4
+    peopleCount: Number, // step 5
     pricePerPerson: Number, // copied from the night when the count is set
     totalPrice: Number,
 
-    receiptFile: String, // step 9: file name of the receipt image inside the uploads folder (e.g. YL-1001-1734000000000.jpg)
+    receiptFile: String, // step 6: file name of the receipt image inside the uploads folder (e.g. YL-1001-1734000000000.jpg)
     receiptUrl: String, // original Instagram URL (expires after some days, that's why we also save the file)
     receiptAt: Date,
     holdUntil: Date, // WAIT_RECEIPT expires after this time

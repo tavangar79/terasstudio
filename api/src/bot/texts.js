@@ -4,9 +4,6 @@ import { getSettings } from '../models/Settings.js';
 import { fill } from './utils.js';
 
 export const DEFAULT_TEXTS = {
-  notFollowing: 'برای رزرو یلدا، اول پیج ما رو فالو کنید 🙏\nبعد از فالو، روی دکمه زیر بزنید.',
-  stillNotFollowing: 'هنوز فالو شما رو نمی‌بینیم 🤔\nلطفاً پیج رو فالو کنید و دوباره دکمه رو بزنید.',
-  followButton: 'فالو کردم ✅',
   askName: 'لطفاً نام و نام خانوادگی خود را بفرستید:',
   badName: 'لطفاً نام و نام خانوادگی را به صورت متن بفرستید.',
   askCount: '{name} عزیز، برای چند نفر رزرو می‌کنید؟\n(فقط عدد بفرستید، مثلاً 4)',

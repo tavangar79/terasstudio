@@ -19,7 +19,7 @@ import { text } from './texts.js';
 import { normalizeText, toEnglishDigits, formatToman } from './utils.js';
 
 // Statuses where the customer is still "talking" with the bot
-const IN_PROGRESS = [STATUS.CHECK_FOLLOW, STATUS.WAIT_FOLLOW, STATUS.WAIT_NAME, STATUS.WAIT_COUNT, STATUS.WAIT_RECEIPT];
+const IN_PROGRESS = [STATUS.WAIT_NAME, STATUS.WAIT_COUNT, STATUS.WAIT_RECEIPT];
 
 export async function handleEvent(event) {
   if (event.kind === 'ignore' || !event.senderId) return;
@@ -49,20 +49,6 @@ export async function handleEvent(event) {
   if (!reservation || !IN_PROGRESS.includes(reservation.status)) return;
 
   switch (reservation.status) {
-    case STATUS.CHECK_FOLLOW:
-    case STATUS.WAIT_FOLLOW:
-      if (event.kind === 'follow') return onFollowResult(reservation, event.following);
-      if (event.kind === 'button' && event.payload === 'CHECK_FOLLOW') {
-        // Customer says "I followed" -> ask boxapi again
-        reservation.status = STATUS.CHECK_FOLLOW;
-        await reservation.save();
-        return boxapi.checkFollow(reservation.igUserId);
-      }
-      if (reservation.status === STATUS.WAIT_FOLLOW && event.kind === 'text') {
-        return sendFollowButton(reservation, 'notFollowing');
-      }
-      return;
-
     case STATUS.WAIT_NAME:
       return onName(reservation, event);
 
@@ -95,52 +81,21 @@ async function startReservation(customer, night) {
     igUserId: userId,
     username: customer.username,
     night: night._id,
-    status: STATUS.CHECK_FOLLOW,
+    status: STATUS.WAIT_NAME,
   });
   customer.currentReservation = reservation._id;
   await customer.save();
 
-  // Step 2: ask boxapi if the user follows us. The answer comes later as a 'follow' event.
-  await boxapi.checkFollow(userId);
-}
-
-// ---------- Step 2: follow check ----------
-
-async function onFollowResult(reservation, following) {
-  if (following === false) {
-    // First time: "please follow us". After pressing the button again: "we still don't see your follow".
-    const key = reservation.status === STATUS.WAIT_FOLLOW ? 'stillNotFollowing' : 'notFollowing';
-    reservation.status = STATUS.WAIT_FOLLOW;
-    await reservation.save();
-    return sendFollowButton(reservation, key);
-  }
-
-  if (following === null) console.warn(`⚠️ follow status unknown for ${reservation.igUserId}, letting them continue`);
-  return askName(reservation);
-}
-
-async function sendFollowButton(reservation, textKey) {
-  await boxapi.sendButtons(reservation.igUserId, await text(textKey), [
-    { title: await text('followButton'), payload: 'CHECK_FOLLOW' },
-  ]);
-}
-
-// Step 3 + 4: send the event description and ask the name.
-// Exported because jobs/expireHolds.js also uses it (when boxapi never answers the follow check).
-export async function askName(reservation) {
-  if (!reservation.populated('night')) await reservation.populate('night');
-  reservation.status = STATUS.WAIT_NAME;
-  await reservation.save();
-
-  if (reservation.night.description) {
-    await boxapi.sendText(reservation.igUserId, reservation.night.description);
+  // Step 2 + 3: send the event description and ask the name
+  if (night.description) {
+    await boxapi.sendText(userId, night.description);
     // boxapi delivers in the background: without a pause the short "enter name" text can arrive before the long description.
     await new Promise((resolve) => setTimeout(resolve, 2000));
   }
-  await boxapi.sendText(reservation.igUserId, await text('askName'));
+  await boxapi.sendText(userId, await text('askName'));
 }
 
-// ---------- Step 5 + 6: name ----------
+// ---------- Step 4: name ----------
 
 async function onName(reservation, event) {
   const name = event.kind === 'text' ? event.text.trim() : '';
@@ -154,7 +109,7 @@ async function onName(reservation, event) {
   await boxapi.sendText(reservation.igUserId, await text('askCount', { name }));
 }
 
-// ---------- Step 7 + 8: people count -> price ----------
+// ---------- Step 5: people count -> price ----------
 
 async function onCount(reservation, event) {
   const settings = await getSettings();
@@ -196,7 +151,7 @@ async function onCount(reservation, event) {
   );
 }
 
-// ---------- Step 9: receipt image ----------
+// ---------- Step 6: receipt image ----------
 
 async function onReceipt(reservation, event) {
   if (event.kind !== 'image') {

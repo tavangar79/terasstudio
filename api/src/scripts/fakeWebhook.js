@@ -3,9 +3,6 @@
 //
 //   npm run fake -- text   111 yalda1          customer 111 sends "yalda1" in direct
 //   npm run fake -- story  111 yalda1          same, as a story reply
-//   npm run fake -- follow 111 false           boxapi answers: user 111 does NOT follow us
-//   npm run fake -- follow 111 true            boxapi answers: user 111 follows us
-//   npm run fake -- button 111 CHECK_FOLLOW    customer taps the "I followed" button
 //   npm run fake -- text   111 "Ali Rezaei"    customer sends a name
 //   npm run fake -- image  111 [imageUrl]      customer sends a receipt image
 //   npm run fake -- profile 111 ali_r          boxapi answers: username of 111 is ali_r
@@ -30,7 +27,7 @@ const bodies = {
   image: () => messaging({ attachments: [{ type: 'image', payload: { url: value || 'https://placehold.co/400x600.png' } }] }),
   button: () => ({
     event_type: 'messaging_postbacks',
-    data: { sender: { id: userId }, recipient: { id: PAGE_ID }, timestamp: Date.now(), postback: { title: 'button', payload: value || 'CHECK_FOLLOW' } },
+    data: { sender: { id: userId }, recipient: { id: PAGE_ID }, timestamp: Date.now(), postback: { title: 'button', payload: value || 'TEST' } },
   }),
   follow: () => ({
     event_type: 'action.follow_status',

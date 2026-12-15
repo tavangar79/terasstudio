@@ -1,6 +1,6 @@
 ---
 name: add-bot-step
-description: How to add, remove or change a step in the Instagram bot conversation (e.g. ask phone number, change the follow check, add a confirmation) in this project. Use whenever the reservation flow in api/src/bot/flow.js must change.
+description: How to add, remove or change a step in the Instagram bot conversation (e.g. ask phone number, add a confirmation) in this project. Use whenever the reservation flow in api/src/bot/flow.js must change.
 ---
 
 # Add or change a bot step
@@ -35,7 +35,7 @@ The conversation is a small state machine. The current step is `reservation.stat
    ```
 4. **Panel:** add the status label and color to `STATUS` in `web/src/utils.js`. Show the new field in `ReservationDetail.jsx` (and in `Receipts.jsx` if the admin needs it).
 5. **Capacity:** if the new step comes *after* seats are held, check `HOLDING_STATUSES` in `Reservation.js`.
-6. **Stuck customers:** if the step waits on something external (like the follow check), add a timeout in `api/src/jobs/expireHolds.js`.
+6. **Stuck customers:** if the step waits on something external (like a boxapi async answer), add a timeout in `api/src/jobs/expireHolds.js`.
 7. **Try it by hand** with the `simulate-webhook` skill, walking the whole flow including wrong answers.
 8. Commit and push.
 

@@ -1,7 +1,5 @@
 // Persian label + badge colors for each reservation status (step)
 export const STATUS = {
-  CHECK_FOLLOW: { label: 'بررسی فالو', className: 'bg-stone-100 text-stone-700' },
-  WAIT_FOLLOW: { label: 'منتظر فالو', className: 'bg-orange-100 text-orange-800' },
   WAIT_NAME: { label: 'منتظر نام', className: 'bg-sky-100 text-sky-800' },
   WAIT_COUNT: { label: 'منتظر تعداد', className: 'bg-sky-100 text-sky-800' },
   WAIT_RECEIPT: { label: 'منتظر رسید', className: 'bg-amber-100 text-amber-800' },

@@ -14,10 +14,7 @@ description: Try the Instagram bot locally without Instagram - run the API in fa
    ```
 2. In a second terminal (`cd api`), play the customer (user id `111`):
    ```bash
-   npm run fake -- story  111 yalda1            # keyword as a story reply -> bot asks boxapi for follow status
-   npm run fake -- follow 111 false             # boxapi: not following -> bot sends the "I followed" button
-   npm run fake -- button 111 CHECK_FOLLOW      # customer taps the button -> follow check again
-   npm run fake -- follow 111 true              # boxapi: following -> event text + "your name?"
+   npm run fake -- story  111 yalda1            # keyword as a story reply -> event text + "your name?"
    npm run fake -- text   111 "Ali Rezaei"      # -> "how many people?"
    npm run fake -- text   111 ۷                 # Persian digits work -> price + card number
    npm run fake -- text   111 hello             # -> "please send the receipt IMAGE"

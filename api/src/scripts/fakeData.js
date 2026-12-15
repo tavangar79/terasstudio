@@ -29,8 +29,6 @@ const PLAN = {
   WAIT_RECEIPT: 4,
   WAIT_COUNT: 2,
   WAIT_NAME: 2,
-  WAIT_FOLLOW: 2,
-  CHECK_FOLLOW: 1,
   CANCELLED: 3,
   EXPIRED: 2,
 };
@@ -103,7 +101,7 @@ for (const night of nights) {
         status,
       });
 
-      const hasName = !['CHECK_FOLLOW', 'WAIT_FOLLOW', 'WAIT_NAME'].includes(status);
+      const hasName = !['WAIT_NAME'].includes(status);
       const hasCount = hasName && status !== 'WAIT_COUNT';
       const hasReceipt = ['PENDING_APPROVAL', 'APPROVED', 'CANCELLED'].includes(status);
 
@@ -141,7 +139,7 @@ for (const night of nights) {
       }
 
       // Customers who are still talking to the bot point to this reservation
-      if (['CHECK_FOLLOW', 'WAIT_FOLLOW', 'WAIT_NAME', 'WAIT_COUNT', 'WAIT_RECEIPT'].includes(status)) {
+      if (['WAIT_NAME', 'WAIT_COUNT', 'WAIT_RECEIPT'].includes(status)) {
         customer.currentReservation = r._id;
         await customer.save({ timestamps: false });
       }
