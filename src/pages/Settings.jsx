@@ -16,14 +16,6 @@ import { api } from '@/api';
 // Bot texts grouped by step. vars = the {values} the text can use.
 const TEXT_GROUPS = [
   {
-    title: 'فالو',
-    items: [
-      { key: 'notFollowing', label: 'کاربر فالو نکرده (همراه دکمه)' },
-      { key: 'stillNotFollowing', label: 'بعد از زدن دکمه هنوز فالو نکرده' },
-      { key: 'followButton', label: 'متن دکمه فالو' },
-    ],
-  },
-  {
     title: 'نام و تعداد',
     items: [
       { key: 'askName', label: 'پرسیدن نام' },
