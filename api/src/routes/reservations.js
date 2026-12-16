@@ -1,7 +1,12 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import express from 'express';
+import { config } from '../config.js';
 import { requireRole } from '../middleware/auth.js';
-import { Reservation } from '../models/Reservation.js';
+import { Customer } from '../models/Customer.js';
+import { Reservation, HOLDING_STATUSES } from '../models/Reservation.js';
 import { approveReservation, moveReservation, rejectReservation, sendTicket } from '../bot/actions.js';
+import { seatsLeft } from '../bot/flow.js';
 
 const router = express.Router();
 const adminOnly = requireRole('admin');
@@ -51,6 +56,51 @@ router.post('/api/reservations/:id/resend-ticket', adminOnly, async (req, res) =
   const reservation = await Reservation.findById(req.params.id);
   if (!reservation?.qrToken) return res.status(400).json({ error: 'This reservation has no ticket' });
   await sendTicket(reservation);
+  res.json({ ok: true });
+});
+
+// Edit name and/or people count   { name: 'Ali', peopleCount: 3 }
+// The customer is NOT told. The price per person stays what it was, only the total changes.
+router.put('/api/reservations/:id', adminOnly, async (req, res) => {
+  const reservation = await Reservation.findById(req.params.id).populate('night');
+  if (!reservation) return res.status(404).json({ error: 'Not found' });
+  const { name, peopleCount } = req.body || {};
+
+  if (name !== undefined) {
+    if (!String(name).trim()) return res.status(400).json({ error: 'Name is empty' });
+    reservation.name = String(name).trim();
+  }
+
+  if (peopleCount !== undefined) {
+    const count = Number(peopleCount);
+    if (!Number.isInteger(count) || count < 1) return res.status(400).json({ error: 'People count must be 1 or more' });
+    if (count < reservation.arrivedCount) {
+      return res.status(400).json({ error: `${reservation.arrivedCount} people already checked in` });
+    }
+    // More people on a seat-holding reservation -> the night must have the extra seats
+    const extra = count - (reservation.peopleCount || 0);
+    if (extra > 0 && HOLDING_STATUSES.includes(reservation.status)) {
+      const left = await seatsLeft(reservation.night);
+      if (left < extra) return res.status(400).json({ error: `Not enough seats (only ${left} left)` });
+    }
+    reservation.peopleCount = count;
+    if (reservation.pricePerPerson) reservation.totalPrice = count * reservation.pricePerPerson;
+  }
+
+  await reservation.save();
+  res.json(reservation);
+});
+
+// Delete a reservation for good (test data, spam...). Its receipt image is deleted too.
+router.delete('/api/reservations/:id', adminOnly, async (req, res) => {
+  const reservation = await Reservation.findByIdAndDelete(req.params.id);
+  if (!reservation) return res.status(404).json({ error: 'Not found' });
+
+  // If the customer was in the middle of this reservation, end their conversation
+  await Customer.updateOne({ currentReservation: reservation._id }, { currentReservation: null });
+  if (reservation.receiptFile) {
+    await fs.unlink(path.join(config.uploadDir, path.basename(reservation.receiptFile))).catch(() => {}); // already gone is fine
+  }
   res.json({ ok: true });
 });
 

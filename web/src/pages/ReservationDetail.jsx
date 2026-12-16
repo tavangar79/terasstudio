@@ -1,7 +1,7 @@
 // One reservation: all info, receipt, check-in history.
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
-import { ArrowRight, QrCode, Send } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { ArrowRight, QrCode, Send, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,11 +11,13 @@ import StatusBadge from '@/components/StatusBadge';
 import ConfirmButton from '@/components/ConfirmButton';
 import Loading from '@/components/Loading';
 import MoveNightDialog from '@/components/MoveNightDialog';
+import EditReservationDialog from '@/components/EditReservationDialog';
 import { api } from '@/api';
 import { faDate, faNum, faTime, toman } from '@/utils';
 
 export default function ReservationDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [r, setR] = useState(null);
 
   const load = () => api.get(`/api/reservations/${id}`).then(setR);
@@ -27,6 +29,16 @@ export default function ReservationDetail() {
     try {
       await api.post(`/api/reservations/${id}/resend-ticket`);
       toast.success('QR دوباره برای مشتری ارسال شد');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  async function remove() {
+    try {
+      await api.delete(`/api/reservations/${id}`);
+      toast.success('رزرو حذف شد');
+      navigate('/reservations');
     } catch (err) {
       toast.error(err.message);
     }
@@ -68,6 +80,7 @@ export default function ReservationDetail() {
         }
         actions={
           <>
+            <EditReservationDialog reservation={r} onSaved={load} />
             {canMove && <MoveNightDialog reservation={r} onMoved={load} />}
             {r.status === 'APPROVED' && (
               <>
@@ -83,6 +96,16 @@ export default function ReservationDetail() {
               </ConfirmButton>
               </>
             )}
+            <ConfirmButton
+              variant="destructive"
+              title={`رزرو ${r.code} حذف شود؟`}
+              description="این کار برگشت ندارد. رسید پرداخت هم پاک می‌شود و QR این رزرو دیگر کار نمی‌کند. به مشتری پیامی ارسال نمی‌شود."
+              confirmText="حذف"
+              onConfirm={remove}
+            >
+              <Trash2 aria-hidden="true" />
+              حذف
+            </ConfirmButton>
           </>
         }
       />
