@@ -7,6 +7,8 @@ export const config = {
   jwtSecret: process.env.JWT_SECRET || 'dev-secret',
   publicUrl: (process.env.PUBLIC_URL || 'http://localhost:8080').replace(/\/$/, ''),
   // Receipt images are saved in this folder (in Docker it's a volume, so files survive restarts)
+  // Receipt images. In production this folder MUST be a persistent disk (Hamravesh: disk at /app/uploads),
+  // otherwise every deploy deletes all receipts.
   uploadDir: process.env.UPLOAD_DIR || './uploads',
 
   boxapi: {
