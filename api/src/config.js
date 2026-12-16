@@ -6,9 +6,8 @@ export const config = {
   mongoUrl: process.env.MONGO_URL || 'mongodb://localhost:27017/yalda',
   jwtSecret: process.env.JWT_SECRET || 'dev-secret',
   publicUrl: (process.env.PUBLIC_URL || 'http://localhost:8080').replace(/\/$/, ''),
-  // Receipt images are saved in this folder (in Docker it's a volume, so files survive restarts)
-  // Receipt images. In production this folder MUST be a persistent disk (Hamravesh: disk at /app/uploads),
-  // otherwise every deploy deletes all receipts.
+  // Receipt images are saved in this folder. In production it MUST be a persistent disk
+  // (Docker: the 'receipts' volume, Hamravesh: a disk at /app/uploads), otherwise every deploy deletes all receipts.
   uploadDir: process.env.UPLOAD_DIR || './uploads',
 
   boxapi: {
