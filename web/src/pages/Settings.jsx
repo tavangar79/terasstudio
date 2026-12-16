@@ -40,6 +40,7 @@ const TEXT_GROUPS = [
     items: [
       { key: 'approved', label: 'تأیید رزرو (همراه QR)', vars: ['night', 'name', 'count', 'code'] },
       { key: 'rejected', label: 'رد رسید', vars: ['reason', 'keyword'] },
+      { key: 'moved', label: 'انتقال رزرو به شب دیگر', vars: ['code', 'night'] },
     ],
   },
 ];

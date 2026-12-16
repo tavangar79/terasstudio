@@ -3,7 +3,9 @@ import crypto from 'node:crypto';
 import QRCode from 'qrcode';
 import * as boxapi from '../boxapi/client.js';
 import { config } from '../config.js';
-import { Reservation, STATUS } from '../models/Reservation.js';
+import { Night } from '../models/Night.js';
+import { Reservation, STATUS, HOLDING_STATUSES } from '../models/Reservation.js';
+import { seatsLeft } from './flow.js';
 import { text } from './texts.js';
 
 function httpError(status, message) {
@@ -63,5 +65,32 @@ export async function rejectReservation(id, adminUsername, reason) {
     reservation.igUserId,
     await text('rejected', { reason: reservation.rejectReason, keyword: reservation.night.keyword }),
   );
+  return reservation;
+}
+
+// Move a reservation to another night (e.g. the customer asked to come on the other night).
+// The price stays what the customer already paid. The QR token stays the same, so the old ticket still works.
+export async function moveReservation(id, nightId, adminUsername, notify) {
+  const reservation = await Reservation.findById(id).populate('night');
+  if (!reservation) throw httpError(404, 'Reservation not found');
+  if (!HOLDING_STATUSES.includes(reservation.status)) throw httpError(400, 'Only active reservations can be moved');
+  if (reservation.arrivedCount > 0) throw httpError(400, 'Guests of this reservation have already checked in');
+
+  const night = await Night.findById(nightId);
+  if (!night) throw httpError(404, 'Night not found');
+  if (night._id.equals(reservation.night._id)) throw httpError(400, 'Reservation is already on this night');
+
+  const left = await seatsLeft(night);
+  if (left < reservation.peopleCount) throw httpError(400, `Not enough seats on ${night.title} (only ${left} left)`);
+
+  reservation.movedFrom = reservation.night.title;
+  reservation.movedBy = adminUsername;
+  reservation.movedAt = new Date();
+  reservation.night = night;
+  await reservation.save();
+
+  if (notify) {
+    await boxapi.sendText(reservation.igUserId, await text('moved', { code: reservation.code, night: night.title }));
+  }
   return reservation;
 }

@@ -44,6 +44,10 @@ const reservationSchema = new mongoose.Schema(
     rejectReason: String,
     rejectedBy: String,
 
+    movedFrom: String, // title of the previous night, if an admin moved this reservation
+    movedBy: String,
+    movedAt: Date,
+
     qrToken: { type: String, unique: true, sparse: true }, // secret random string inside the QR link
     arrivedCount: { type: Number, default: 0 },
     checkins: [checkinSchema],

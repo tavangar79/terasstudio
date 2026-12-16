@@ -10,6 +10,7 @@ import PageHeader from '@/components/PageHeader';
 import StatusBadge from '@/components/StatusBadge';
 import ConfirmButton from '@/components/ConfirmButton';
 import Loading from '@/components/Loading';
+import MoveNightDialog from '@/components/MoveNightDialog';
 import { api } from '@/api';
 import { faDate, faNum, faTime, toman } from '@/utils';
 
@@ -17,9 +18,10 @@ export default function ReservationDetail() {
   const { id } = useParams();
   const [r, setR] = useState(null);
 
+  const load = () => api.get(`/api/reservations/${id}`).then(setR);
   useEffect(() => {
-    api.get(`/api/reservations/${id}`).then(setR);
-  }, [id]);
+    load();
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function resend() {
     try {
@@ -32,6 +34,9 @@ export default function ReservationDetail() {
 
   if (!r) return <Loading />;
 
+  // Only reservations that hold seats, and nobody has entered yet, can move to another night
+  const canMove = ['WAIT_RECEIPT', 'PENDING_APPROVAL', 'APPROVED'].includes(r.status) && r.arrivedCount === 0;
+
   const rows = [
     ['نام', r.name || '—'],
     ['اینستاگرام', <span dir="ltr">{r.username ? `@${r.username}` : '—'}</span>],
@@ -42,6 +47,7 @@ export default function ReservationDetail() {
     ['زمان رسید', faDate(r.receiptAt)],
     r.approvedBy && ['تأیید شده توسط', `${r.approvedBy} — ${faDate(r.approvedAt)}`],
     r.rejectReason && ['دلیل لغو', r.rejectReason],
+    r.movedBy && ['منتقل شده', `از «${r.movedFrom}» توسط ${r.movedBy} — ${faDate(r.movedAt)}`],
     ['شروع گفتگو', faDate(r.createdAt)],
   ].filter(Boolean);
 
@@ -61,8 +67,10 @@ export default function ReservationDetail() {
           </span>
         }
         actions={
-          r.status === 'APPROVED' && (
-            <>
+          <>
+            {canMove && <MoveNightDialog reservation={r} onMoved={load} />}
+            {r.status === 'APPROVED' && (
+              <>
               <Button asChild>
                 <Link to={`/t/${r.qrToken}`}>
                   <QrCode aria-hidden="true" />
@@ -73,8 +81,9 @@ export default function ReservationDetail() {
                 <Send aria-hidden="true" />
                 ارسال دوباره QR
               </ConfirmButton>
-            </>
-          )
+              </>
+            )}
+          </>
         }
       />
 

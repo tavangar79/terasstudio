@@ -1,7 +1,7 @@
 import express from 'express';
 import { requireRole } from '../middleware/auth.js';
 import { Reservation } from '../models/Reservation.js';
-import { approveReservation, rejectReservation, sendTicket } from '../bot/actions.js';
+import { approveReservation, moveReservation, rejectReservation, sendTicket } from '../bot/actions.js';
 
 const router = express.Router();
 const adminOnly = requireRole('admin');
@@ -39,6 +39,11 @@ router.post('/api/reservations/:id/approve', adminOnly, async (req, res) => {
 // Reject the receipt   { reason: 'amount is wrong' }
 router.post('/api/reservations/:id/reject', adminOnly, async (req, res) => {
   res.json(await rejectReservation(req.params.id, req.user.username, req.body?.reason));
+});
+
+// Move to another night   { night: '<nightId>', notify: true }
+router.post('/api/reservations/:id/move', adminOnly, async (req, res) => {
+  res.json(await moveReservation(req.params.id, req.body?.night, req.user.username, req.body?.notify));
 });
 
 // Send the QR ticket again (e.g. customer lost it)
