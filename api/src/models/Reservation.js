@@ -31,6 +31,7 @@ const reservationSchema = new mongoose.Schema(
 
     name: String, // step 4
     peopleCount: Number, // step 5
+    description: { type: String, default: '' }, // admin's own note (never sent to the customer), searchable
     pricePerPerson: Number, // copied from the night when the count is set
     totalPrice: Number,
 

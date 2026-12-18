@@ -57,6 +57,7 @@ export default function ReservationDetail() {
     ['تعداد نفرات', faNum(r.peopleCount)],
     ['مبلغ', r.peopleCount ? `${faNum(r.peopleCount)} × ${toman(r.pricePerPerson)} = ${toman(r.totalPrice)} تومان` : '—'],
     ['زمان رسید', faDate(r.receiptAt)],
+    ['توضیحات', r.description ? <span className="whitespace-pre-line">{r.description}</span> : '—'],
     r.approvedBy && ['تأیید شده توسط', `${r.approvedBy} — ${faDate(r.approvedAt)}`],
     r.rejectReason && ['دلیل لغو', r.rejectReason],
     r.movedBy && ['منتقل شده', `از «${r.movedFrom}» توسط ${r.movedBy} — ${faDate(r.movedAt)}`],

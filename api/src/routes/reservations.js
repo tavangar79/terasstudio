@@ -19,7 +19,7 @@ router.get('/api/reservations', adminOnly, async (req, res) => {
   if (status) filter.status = { $in: String(status).split(',') };
   if (q) {
     const regex = new RegExp(String(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-    filter.$or = [{ name: regex }, { username: regex }, { code: regex }, { igUserId: regex }];
+    filter.$or = [{ name: regex }, { username: regex }, { code: regex }, { igUserId: regex }, { description: regex }];
   }
 
   const reservations = await Reservation.find(filter)
@@ -59,12 +59,14 @@ router.post('/api/reservations/:id/resend-ticket', adminOnly, async (req, res) =
   res.json({ ok: true });
 });
 
-// Edit name and/or people count   { name: 'Ali', peopleCount: 3 }
+// Edit name, people count and/or admin note   { name: 'Ali', peopleCount: 3, description: 'VIP table' }
 // The customer is NOT told. The price per person stays what it was, only the total changes.
 router.put('/api/reservations/:id', adminOnly, async (req, res) => {
   const reservation = await Reservation.findById(req.params.id).populate('night');
   if (!reservation) return res.status(404).json({ error: 'Not found' });
-  const { name, peopleCount } = req.body || {};
+  const { name, peopleCount, description } = req.body || {};
+
+  if (description !== undefined) reservation.description = String(description).trim();
 
   if (name !== undefined) {
     if (!String(name).trim()) return res.status(400).json({ error: 'Name is empty' });

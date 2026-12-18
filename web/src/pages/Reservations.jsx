@@ -118,7 +118,7 @@ export default function Reservations() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="جستجو: نام، آیدی، کد رزرو + Enter"
+            placeholder="جستجو: نام، آیدی، کد رزرو، توضیحات + Enter"
             aria-label="جستجو"
             className="ps-9"
           />
@@ -161,7 +161,10 @@ export default function Reservations() {
                       className="h-12 cursor-pointer focus-visible:bg-muted focus-visible:outline-none"
                     >
                       <TableCell className="font-mono text-xs">{r.code}</TableCell>
-                      <TableCell className="font-medium">{r.name || '—'}</TableCell>
+                      <TableCell className="font-medium">
+                        {r.name || '—'}
+                        {r.description && <p className="max-w-48 truncate text-xs font-normal text-muted-foreground">{r.description}</p>}
+                      </TableCell>
                       <TableCell dir="ltr" className="text-right text-muted-foreground">
                         {r.username ? `@${r.username}` : r.igUserId}
                       </TableCell>
